@@ -1,0 +1,21 @@
+node_modules/
+The Grand Conservatory.html
+gi-cache/
+sky.webp
+sky.png
+screenshots/
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+__pycache__/
+*.blend[0-9]*
+*.mp4
+*.webm
+*.zip
+*.tar
+.openai/
+.sites-checkout/

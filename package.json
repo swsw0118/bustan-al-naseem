@@ -1,0 +1,28 @@
+{
+  "name": "bustan-al-naseem",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "npm run build && node tools/preview.cjs",
+    "test": "npm run build && node tools/check.cjs",
+    "test:browser": "npm test && node tools/browser.cjs"
+  },
+  "dependencies": {
+    "@fontsource/amiri": "5.3.1",
+    "@fontsource/aref-ruqaa": "5.3.1",
+    "esbuild": "0.28.2",
+    "mediabunny": "1.66.7",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  },
+  "description": "A walkable Mediterranean palace garden with Arabic calligraphy, built with Three.js. One self-contained HTML file.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/n201n/bustan-al-naseem.git"
+  },
+  "homepage": "https://bustan-al-naseem.n200n.chatgpt.site/"
+}

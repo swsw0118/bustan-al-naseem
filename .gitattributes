@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.jpg binary
+*.webp binary
+*.bin binary
+*.pcm binary
+gi-data.js linguist-generated=true
+*.pcm linguist-generated=true
