@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover">
+<title>يا مال العز بستان · المملكة العربية السعودية</title>
+<meta name="theme-color" content="#123f54">
+<style>
+@font-face{font-family:Ruqaa;src:url(data:font/woff2;base64,RUQAADATA)}
+@font-face{font-family:Amiri;src:url(data:font/woff2;base64,AMIRIDATA)}
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:#d5e5eb;width:100%;height:100%;font:15px/1.5 "Segoe UI",Arial,sans-serif;color:white;overscroll-behavior:none;user-select:none}
+#view{display:block;object-fit:contain;width:100%;height:100%;touch-action:none;cursor:none}
+
+#curtain,#loading{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 60% 40%,#ecf2ed,#b3d3da);color:#124568;transition:opacity .68s;pointer-events:none}
+#loading{z-index:6}
+#curtain{opacity:0;z-index:1;transition:opacity .25s;background:#e2eee9}
+#curtain.show{opacity:1}
+h1,h2{font:400 clamp(40px,5.3vw,66px)/1.55 Ruqaa,Amiri,serif;direction:rtl;margin:0}
+#loading p{max-width:340px;margin:10px auto 0}
+#loading .bar{width:120px;height:1px;background:#44799140;position:relative;margin:24px auto;overflow:hidden}
+.bar:before{content:'';position:absolute;inset:0;background:#316488;animation:progress 1.58s ease-in-out infinite}
+@keyframes progress{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+body{background:#061316}
+#ui{pointer-events:none;position:fixed;inset:0;z-index:2;opacity:0}
+body.entered #ui{opacity:1}
+[hidden]{display:none!important}
+#hint,#notice{position:absolute;bottom:max(30px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:11px 21px;border:1px solid #fff3;border-radius:36px;background:#08242bea;box-shadow:0 5px 18px #0002;backdrop-filter:blur(14px);font-size:14px;letter-spacing:.01em;color:#fff;width:max-content;max-width:94%;text-align:center;transition:opacity .32s}
+#hint small{color:#d9e4e6;font:inherit;padding-left:13px;border-left:1px solid #fff5;margin-left:13px}
+#hint.hide{opacity:0}
+#notice:empty{display:none}
+body:has(dialog[open]) #ui{visibility:hidden}
+#help,.stick{display:none;pointer-events:auto;touch-action:none}
+.touch #help{display:grid;position:absolute;right:max(13px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));background:#09242b75;border:1px solid #fff5;border-radius:50%;padding:0;width:40px;height:40px;place-items:center}
+.touch #ui{--pad:clamp(106px,29vmin,132px);--base:max(23px,env(safe-area-inset-bottom));--edge:clamp(18px,5.6vmin,32px)}
+.touch #hint,.touch #notice{bottom:12%;font-size:13px}
+.touch #move,.phone #aim{display:grid}
+.stick{position:absolute;place-items:center;width:var(--pad);height:var(--pad);bottom:var(--base);border-radius:50%;color:#fff5d9;background:radial-gradient(circle,#08212880 32%,#071e29a6 100%);box-shadow:inset 0 0 0 1.25px #fff5d9bd,0 2px 12px #08232d36;opacity:0;transition:opacity .16s;-webkit-touch-callout:none;-webkit-user-select:none}
+#move{left:calc(var(--edge) + env(safe-area-inset-left))}
+#aim{right:calc(var(--edge) + env(safe-area-inset-right))}
+.stick>*{pointer-events:none}
+.stick::before{content:"";position:absolute;inset:16%;border:1px solid #ffefba50;border-radius:50%}
+.stick>svg{position:absolute;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.stick b{width:41%;height:41%;border-radius:50%;display:grid;place-items:center;background:#133d46e8;box-shadow:inset 0 0 0 1.5px #fde7b9,0 2px 6px #071e2960;transition:transform .14s ease-out}
+.stick b svg{width:53%;height:53%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.phone .stick{opacity:.86}
+.stick.moving,.phone .stick.moving{opacity:1}
+.stick.moving b{background:#f4dfad;color:#0b343e;transition:none}
+.phone #hint,.phone #notice{bottom:calc(var(--base) + var(--pad) + 14px)}
+@media(orientation:landscape) and (min-width:570px){
+ .phone #hint,.phone #notice{bottom:calc(var(--base) + 12px);max-width:44%}
+}
+button,select,input{font:inherit;cursor:pointer;touch-action:manipulation}
+button,select{color:inherit;border:1px solid #e0ece52b;background:#ffffff0b;border-radius:9px;letter-spacing:inherit}
+button{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 13px;transition:background .14s,border-color .14s}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button:hover,select:hover{background-color:#ffffff16;border-color:#fff6}
+:is(input,button,select):focus-visible{outline:2px solid #f4d592;outline-offset:3px}
+:disabled{cursor:default;opacity:.58}
+dialog{--muted:#bdcdca;--gold:#f2daa3;position:fixed;width:min(698px,94vw);max-width:none;max-height:94dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:1px solid #c6e5df4a;border-radius:20px;background:linear-gradient(150deg,#14383ee6,#0a222bef 60%,#081e26f5);box-shadow:0 22px 96px #00121770;color:#f7f4ec;backdrop-filter:blur(28px);font:14px/1.45 "Segoe UI",Arial,sans-serif;scrollbar-width:thin;scrollbar-color:#d7c98f88 transparent}
+dialog::backdrop{background:#01121db0;backdrop-filter:blur(5px)}
+#guide[open]{animation:reveal .17s ease-out}
+@keyframes reveal{from{opacity:0;transform:translateY(4px)}}
+header{text-align:center;padding:14px 0 19px;position:relative;border-bottom:1px solid #dbe6ea23}
+header h2{font-size:38px;line-height:1.47;color:var(--gold)}
+header p{font-size:11px;letter-spacing:.25em;margin:2px 0 0;text-transform:uppercase;color:#e3eeee}
+#close{position:absolute;right:17px;top:17px;padding:8px;border:0;background:transparent;color:#c0cfce}
+#close:hover{color:white;background:#ffffff14}
+.columns{display:grid;grid-template-columns:1fr 1fr}
+section.pane{display:flex;flex-direction:column;gap:13px;min-width:0;padding:22px 26px 18px}
+.pane + .pane{border-left:1px solid #dbe6ea23}
+h3{margin:0;color:var(--gold);font-size:11px;line-height:1.5;font-weight:600;text-transform:uppercase;letter-spacing:.2em}
+hr{margin:4px 0;border:0;border-top:1px solid #dbe6ea23}
+label,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+label{color:#ebf2ee}
+select{font-size:14px;padding:9px;width:100%;min-width:0;height:40px;max-width:100%;color:#fff;color-scheme:dark}
+option,optgroup{background:#12333b;color:#f6f5ef}
+input{width:49%;min-width:80px;margin:0;accent-color:#ecd09a;height:17px}
+kbd{font:12px/1.3 "Segoe UI",sans-serif;color:#d2dfdf;border:1px solid #d7edee36;padding:2px 6px;border-radius:4px}
+.notes{color:var(--muted);font-size:12px;line-height:1.52;margin:0}
+#captureHelp{display:grid;gap:12px}
+#captureHelp select{width:64%;font-size:13px}
+#captureHelp .row{min-height:20px}
+#captureHelp .notes{min-height:36px;overflow-wrap:anywhere}
+#lastTake{color:var(--gold);font-size:13px;text-underline-offset:3px;justify-self:start}
+#lastTake:hover{color:white}
+#taking{color:#ffbaa7;font-size:13px;font-variant-numeric:tabular-nums;display:flex;gap:6px}
+#record{border-color:#f7c0a659;min-height:44px;font-weight:500}
+#record::before{content:'';display:block;width:11px;height:11px;background:#ff856d;border-radius:50%;box-shadow:0 0 0 2px #102930,0 0 0 3px #ffb6a2}
+#record[aria-pressed=true]{background:#b53832;color:white}
+#record[aria-pressed=true]::before{border-radius:2px;background:white;box-shadow:none}
+.action{justify-content:space-between;width:100%;gap:10px;padding:10px 13px}
+.action span{margin-right:auto}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions button{flex:1 0 auto}
+.actions .action{flex-basis:100%}
+.action[aria-pressed=true]{border-color:#ceb5766b;background:#d9b16212}
+[aria-pressed=true] .off,[aria-pressed=false] .on{display:none}
+footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 26px 21px;border-top:1px solid #dbe6ea23}
+footer p{max-width:340px;margin:0;font-size:12px;color:#d0dedb;line-height:1.68}
+#resume{color:#14282a;font-weight:600;background:#f1dbad;border-color:#ffeaca;min-width:160px;padding:11px 24px}
+#resume:hover{background:#ffebc5}
+#resume svg{margin-left:5px;width:15px}
+@media(max-width:640px){
+ .columns{display:flex;flex-direction:column}
+ section.pane{padding:16px 21px;gap:12px}
+ header{padding:10px 0 14px}
+ header h2{font-size:32px}
+ .pane + .pane{border:0;border-top:1px solid #dbe6ea23}
+ #captureHelp select{width:62%}
+ footer{flex-direction:column;gap:12px;text-align:center;padding:15px 21px}
+ #resume{width:100%}
+}
+header{padding:18px 0 12px}
+.pages{display:flex;justify-content:center;gap:30px;border-bottom:1px solid #dbe6ea23}
+.pages button{border:none;border-radius:0;border-bottom:2px solid transparent;padding:12px 9px;background:transparent;color:var(--muted)}
+.pages button[aria-pressed=true],.pages button:hover{color:var(--gold);border-color:var(--gold)}
+.pages svg,.preview svg{width:16px;height:16px}
+.mixHead{display:flex;justify-content:space-between;gap:14px;padding:17px 26px;border-bottom:1px solid #dbe6ea23}
+.mixHead label{justify-content:flex-start;gap:15px;flex:1;min-width:0}
+#preset{max-width:203px}
+#activity{width:55%}
+.channels{display:grid;gap:13px}
+.channel{display:grid;grid-template-columns:42% 1fr 39px;align-items:center;min-height:27px}
+.channel input{margin:0;width:100%;min-width:0;height:24px}
+.channel output{font-size:12px;color:var(--gold);text-align:right;font-variant-numeric:tabular-nums}
+.preview{display:flex;gap:9px}
+.preview button{flex:1;font-size:13px;padding:10px 4px}
+#mixAudio{padding:10px 13px}
+#mixAudio[aria-pressed=true]{background:#ceb57612}
+@media(max-width:640px){
+ .pages{gap:9px}
+ .pages button{font-size:13px;gap:6px;padding-inline:4px}
+ .mixHead{padding:14px 21px}
+ .channels{gap:8px}
+ .channel{min-height:32px}
+}
+@media(max-height:780px) and (min-width:641px){
+ header{padding:15px 0 10px}header h2{font-size:31px}
+ section.pane{padding-block:14px;gap:9px}footer{padding-block:12px}
+ .pages button{padding-block:9px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.honor{margin:15px 26px 0;padding:16px 19px;border:1px solid #d9c18a55;border-radius:14px;background:linear-gradient(135deg,#f2daa310,#ffffff06);text-align:center;direction:rtl}
+.honor h3{color:var(--gold);font-size:12px;letter-spacing:.08em;margin:0 0 6px}
+.honor p{margin:0 auto 10px;max-width:850px;color:#f2eee2;font-family:Amiri,serif;font-size:15px;line-height:1.9}
+.honor .honor-sign{margin:5px auto 0;color:#f2daa3;font-size:17px}
+@media(max-width:640px){.honor{margin:12px 14px 0;padding:13px 14px}.honor p{font-size:14px;line-height:1.75}}
+</style></head>
+<body>
+<canvas id="view" aria-label="Walk through a monumental vaulted palace garden with Arabic inscriptions. Use WASD to move and move the mouse to look around. Press Escape to open the menu."></canvas>
+<div id="loading"><h1 lang="ar">يا مال العز بُستان</h1><div class="bar"></div><p id="error"></p></div>
+<div id="curtain"></div>
+<section id="ui">
+<div id="hint">Click to explore<small>Esc &nbsp; Menu</small></div>
+<div class="stick" id="move" role="group" aria-label="Move joystick">
+ <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M45 10l5-4 5 4M45 90l5 4 5-4M10 45l-4 5 4 5M90 45l4 5-4 5"/></svg>
+ <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M9 5l3-3 3 3M9 19l3 3 3-3M5 9l-3 3 3 3M19 9l3 3-3 3"/></svg></b>
+</div>
+<div class="stick" id="aim" role="group" aria-label="Camera joystick">
+ <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M45 10l5-4 5 4M45 90l5 4 5-4M10 45l-4 5 4 5M90 45l4 5-4 5"/></svg>
+ <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></b>
+</div>
+<div id="notice" role="status"></div>
+<button id="help" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</section>
+<dialog id="guide" aria-label="Conservatory menu">
+<header>
+<h2 lang="ar">يا مال العز بُستان</h2><p>تحية وفاء واعتزاز لجنود المملكة العربية السعودية</p>
+<button id="close" aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+</header>
+<nav class="pages" aria-label="Menu sections">
+<button id="exploreTab" aria-controls="explorePage" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5Z"/></svg>Explore &amp; record</button>
+<button id="mixerTab" aria-controls="mixerPage" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9v6m4-10v14m4-17v20m4-16v12m4-9v6"/></svg>Sound mixer</button>
+</nav>
+<section class="honor" lang="ar" dir="rtl" aria-label="شكر ودعاء لجنود المملكة">
+  <h3>تحية شكر ووفاء</h3>
+  <p>إلى جنود المملكة العربية السعودية، حماة الوطن ودرعه المنيع؛ شكرًا لكم على إخلاصكم وتضحياتكم، وعلى ما تبذلونه في سبيل أمن الوطن واستقراره. نفخر بكم، ونسأل الله أن يجزيكم خير الجزاء.</p>
+  <h3>دعاء</h3>
+  <p>اللهم احفظ جنودنا البواسل، واحرسهم بعينك التي لا تنام، وثبّت خطاهم، وقوِّ عزائمهم، وردّهم إلى أهلهم سالمين غانمين. اللهم أدم على المملكة أمنها وعزّها واستقرارها، واحفظ قيادتها وشعبها، واجعل هذا الوطن شامخًا آمنًا مطمئنًا.</p>
+  <p class="honor-sign">دام عزّك يا وطن، ودامت رايتك خفّاقة 🇸🇦</p>
+</section>
+<div class="columns" id="explorePage">
+<section class="pane">
+<h3>Explore</h3>
+<select id="places" aria-label="Guided walks and locations">
+<option value="">Choose a walk or a view</option>
+<optgroup label="Guided walks"><option value="nave">Main hall · T</option><option value="olive">Olive arcade · G</option><option value="gallery">Upper gallery · J</option></optgroup>
+<optgroup label="Jump to a view">
+<option value="6">Olive arcade</option>
+<option value="7">Fountain edge</option>
+<option value="1">Central dome</option>
+<option value="11">Glass crossing</option>
+<option value="8">Lemon arcade</option>
+<option value="2">Upper gallery</option>
+<option value="9">Seaside salon</option>
+<option value="10">Armillary sphere</option>
+<option value="3">Garden bridge</option>
+<option value="4">Sea terrace</option>
+<option value="5">North stairs</option>
+</optgroup>
+</select>
+<div class="actions">
+<button id="tour" class="action" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="off" d="M6 4l13 8-13 8Z"/><path class="on" d="M8 5v14M16 5v14"/></svg><span>Guided walk</span><kbd>T</kbd></button>
+<button id="reset" title="Return to the entrance (R)"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4.5 9.4A8.32 8.32 0 1 1 5.6 17"/></svg>Restart</button>
+<button id="full" aria-pressed="false" title="Toggle full screen (F)"><svg viewBox="0 0 24 24"><path class="off" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="on" d="M9 4v5H4m11-5v5h5m0 6h-5v5m-6 0v-5H4"/></svg><span>Full screen</span></button>
+</div>
+<hr>
+<h3>Camera</h3>
+<label>Look sensitivity <input type="range" id="sensitivity" min="10" max="200" value="100"></label>
+<label>Smoothing <input type="range" id="smooth" min="0" max="100" value="52"></label>
+<label>Step motion <input type="range" id="steps" min="0" max="160" value="100"></label>
+<label>Bloom <input type="range" id="glow" min="0" max="250" value="161"></label>
+</section>
+<section class="pane">
+<div id="captureHelp">
+<div class="row"><h3>Recording</h3><div id="taking" hidden><span>●</span><span id="elapsed">00:00</span></div></div>
+<label>Quality <select id="quality">
+<option value="1440-60" selected>1440p · 60 fps</option>
+<option value="2160-60">4K UHD · 60 fps</option>
+<option value="1440-120">1440p · 120 fps</option>
+<option value="1080-120">1080p · 120 fps</option>
+<option value="1080-60">1080p · 60 fps</option>
+<option value="0-60">Window · 60 fps</option>
+</select></label>
+<label>Framing <select id="framing">
+<option value="wide">Landscape · 16:9</option>
+<option value="vertical">Portrait · 9:16</option>
+</select></label>
+<button id="record" aria-pressed="false"><span>Start recording</span><kbd>V</kbd></button>
+<p class="notes" id="captureInfo">Only the scene and garden audio are saved. Frame rate depends on your device.</p>
+<a id="lastTake" download hidden>Download last take</a>
+</div>
+<hr>
+<h3>Sound</h3>
+<button id="audio" class="action" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 4 5.8 8.6H2.5v6.8h3.3L11 20Z"/><path class="off" d="m16 10 5 5m0-5-5 5"/><path class="on" d="M15 8.3a5.4 5.4 0 0 1 0 7.4M18.2 5a10 10 0 0 1 0 14"/></svg><span>Enable sound</span><kbd>M</kbd></button>
+<label>Master volume <input type="range" id="level" min="0" max="100" value="70"></label>
+<label>Footsteps <input type="range" id="feet" min="0" max="100" value="24"></label>
+</section>
+</div>
+<section id="mixerPage" aria-label="Sound mixer" hidden>
+<div class="mixHead">
+<label>Preset<select id="preset">
+<option value="original">Original garden</option>
+<option value="morning">Morning birds</option>
+<option value="court">Fountain court</option>
+<option value="coast">Sea breeze</option>
+<option value="quiet">Quiet walk</option>
+<option value="nature">Nature only</option>
+<option value="custom" disabled>Custom mix</option>
+</select></label>
+<button id="restoreMix" title="Restore the default mix and master volume">Reset</button>
+</div>
+<div class="columns">
+<section class="pane">
+<h3>Garden</h3>
+<div id="gardenMix" class="channels"></div>
+<label>Bird activity<select id="activity"><option value="0">Occasional</option><option value="1">Natural</option><option value="2">Lively</option></select></label>
+</section>
+<section class="pane">
+<h3>Listening</h3>
+<div id="hallMix" class="channels"></div>
+<button id="mixAudio" class="action" aria-pressed="false"><span>Enable sound</span><kbd>M</kbd></button>
+<div class="preview"><button id="try-birds"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z"/></svg>Bird call</button><button id="try-feet"><svg viewBox="0 0 24 24"><path d="M6 4l13 8-13 8Z"/></svg>Footstep</button></div>
+</section>
+</div>
+</section>
+<footer><p id="mixNote" hidden>Recordings use this mix. Set a sound to 0% to mute it.<br>Use Soften highs to reduce sharp treble.</p><p id="keys">WASD to walk · Shift to run · Click for ripples<br>Esc for menu · F for full screen · V to record</p>
+<button id="resume" autofocus>Resume<svg viewBox="0 0 20 20"><path d="M3 10h13m-5-5 5 5-5 5"/></svg></button></footer>
+</dialog>
+<script>/*BUNDLE*/</script></body></html>
