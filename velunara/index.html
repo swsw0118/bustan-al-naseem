@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Velunara | مختبر الكيمياء</title>
+<script type="application/json" id="myndlab-design-contract">
+{"version":1,"product":"Velunara","direction":"Luxe pink-and-gold chemistry atelier: ivory canvas, ice-pink surfaces, dark mauve ink, gold hairlines, soft rounded cards, Arabic display type (Reem Kufi) with Tajawal body.","primary_workflow":"Open the lesson, read a unit, rotate the interactive 3D cell, listen to the teacher narration, then take the unit quiz with instant feedback.","tokens":{"--color-bg":"#FFF9F5","--color-surface":"#F8E7EC","--color-text":"#573344","--color-muted":"#7A5468","--color-accent":"#D6B56D","--color-pink":"#E9AFC6","--color-rose":"#B98BA0","--font-body":"'Tajawal','Segoe UI',Tahoma,sans-serif","--font-display":"'Reem Kufi','Tajawal',serif"},"layout":{"desktop":"Fixed right sidebar (RTL) with lesson navigation and points chip; wide content column with hero, unit pages (explanation, equations, 3D simulation, quiz); persistent audio bar at the bottom.","mobile":"Top bar with menu button opening a drawer; single column cards; tables and equations scroll inside their own regions; simulation canvas full width with part list below."},"states":{"empty":"Quiz and challenge areas start with clear prompts and zero score; the part panel asks the student to tap a part.","populated":"Quizzes show instant right/wrong feedback with explanations, percentage result and retry; points and badges grow.","loading":"Simulation shows an animated loading shimmer until the first frame; audio bar shows a status line while speech starts.","error":"If the browser has no Arabic voice or speech support, the audio bar explains it in Arabic and the text segments remain readable."},"design_rationale":{"genre":"Educational interactive science lab for secondary students","intended_users":"Saudi third-year secondary female students studying electrolysis","why_this_composition":"Learners need one calm, linear path: read, see, manipulate, test. A sidebar mirrors the lesson order, each unit stacks explanation, equations, 3D cell and quiz, and audio is always reachable. Soft luxury palette keeps long study sessions comfortable."},"reference_products":[{"name":"PhET Interactive Simulations","useful_pattern":"Manipulable simulation beside concise controls","adaptation":"3D cell with drag-rotate, zoom, speed slider and clickable parts beside a parts list."},{"name":"Khan Academy","useful_pattern":"Short explanation followed by practice with instant feedback","adaptation":"Each unit ends in a mixed-type quiz with explanations and a percentage result."}]}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+:root{--color-bg:#FFF9F5;--color-surface:#F8E7EC;--color-text:#573344;--color-muted:#7A5468;--color-accent:#D6B56D;--color-pink:#E9AFC6;--color-rose:#B98BA0;--color-ok:#2f7d57;--color-bad:#a8344f;--font-body:'Tajawal','Segoe UI',Tahoma,sans-serif;--font-display:'Reem Kufi','Tajawal',serif;--r:22px;--sh:0 10px 30px -14px rgba(87,51,68,.28)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--color-bg);color:var(--color-text);font-family:var(--font-body);font-size:17px;line-height:1.9;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--color-text);outline-offset:2px}
+h1,h2,h3{font-family:var(--font-display);line-height:1.4;margin:0 0 .5em}
+.side{position:fixed;inset:0 0 0 auto;width:280px;background:linear-gradient(180deg,#fff,var(--color-surface));border-left:1px solid var(--color-accent);padding:20px 16px;display:flex;flex-direction:column;gap:6px;z-index:30;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:26px;font-weight:700;padding:4px 8px 14px}
+.brand i{width:38px;height:38px;padding:8px;border-radius:14px;background:var(--color-text);color:var(--color-accent)}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;border-radius:14px;padding:8px 12px;cursor:pointer;line-height:1.4;font-size:15.5px;transition:.2s}
+.nav i{width:18px;height:18px;flex:none;color:var(--color-rose)}
+.nav:hover{background:rgba(233,175,198,.3)}
+.nav[aria-current=page]{background:var(--color-text);color:var(--color-bg)}
+.nav[aria-current=page] i{color:var(--color-accent)}
+.sep{font-size:12.5px;color:var(--color-muted);padding:10px 12px 2px;letter-spacing:.04em}
+.pts{margin-top:auto;border:1px solid var(--color-accent);border-radius:16px;padding:10px 14px;background:#fff;font-size:15px}
+.top{display:none}
+main{margin-right:280px;padding:0 0 110px}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 24px}
+.view{animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero{position:relative;min-height:calc(100vh - 80px);display:grid;place-items:center;text-align:center;padding:60px 24px;overflow:hidden;background:radial-gradient(circle at 20% 20%,#fff 0,transparent 45%),radial-gradient(circle at 85% 80%,var(--color-surface),transparent 55%)}
+.hero h1{font-size:clamp(30px,5vw,56px);margin-bottom:.3em}
+.hero h1 small{display:block;font-size:.5em;color:var(--color-rose);font-weight:500;letter-spacing:.02em}
+.byline{display:inline-flex;flex-direction:column;gap:0;padding:12px 34px;border:1px solid var(--color-accent);border-radius:60px;background:rgba(255,255,255,.7);margin:10px 0 28px;line-height:1.7}
+.byline b{font-family:var(--font-display);font-size:22px}
+.byline span{color:var(--color-muted);font-size:15px}
+.orn{width:84px;height:2px;background:linear-gradient(90deg,transparent,var(--color-accent),transparent);margin:0 auto 18px}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--color-accent);background:var(--color-text);color:var(--color-bg);border-radius:60px;padding:11px 26px;cursor:pointer;font-weight:700;transition:.25s;min-height:44px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 24px -12px var(--color-text)}
+.btn.gold{background:var(--color-accent);color:var(--color-text);border-color:var(--color-accent)}
+.btn.ghost{background:#fff;color:var(--color-text);border-color:var(--color-rose)}
+.btn.sm{padding:6px 16px;min-height:38px;font-size:15px}
+.btn i{width:18px;height:18px}
+.fl{position:absolute;border-radius:50%;opacity:.55;animation:fl 9s ease-in-out infinite;pointer-events:none}
+@keyframes fl{50%{transform:translateY(-34px) translateX(14px)}}
+.mol{position:absolute;pointer-events:none;animation:spin 40s linear infinite;opacity:.8}
+@keyframes spin{to{transform:rotate(360deg)}}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.card{background:#fff;border:1px solid rgba(185,139,160,.35);border-radius:var(--r);padding:22px;box-shadow:var(--sh);min-width:0}
+.card.pink{background:var(--color-surface)}
+.road{cursor:pointer;text-align:start;transition:.25s;display:block;width:100%}
+.road:hover{transform:translateY(-4px);border-color:var(--color-accent)}
+.road .n{font-family:var(--font-display);font-size:34px;color:var(--color-accent);line-height:1;-webkit-text-stroke:0}
+.road i{color:var(--color-rose)}
+.pagehead{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.pagehead .ic{width:60px;height:60px;border-radius:20px;background:var(--color-text);color:var(--color-accent);display:grid;place-items:center}
+.pagehead h1{font-size:clamp(24px,3.6vw,36px);margin:0}
+.kicker{color:var(--color-rose);font-weight:700;font-size:15px}
+.sec{margin-top:34px}
+.sec>h2{font-size:25px;display:flex;align-items:center;gap:10px}
+.sec>h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--color-accent),transparent)}
+.eqs{display:grid;gap:10px}
+.eqrow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--color-accent);border-radius:16px;padding:10px 18px}
+.eqrow span{color:var(--color-muted);font-size:15px;font-weight:500}
+.eq{font-family:'Segoe UI',Tahoma,sans-serif;font-size:19px;font-weight:600;direction:ltr;unicode-bidi:isolate;overflow-wrap:anywhere}
+.note{border-right:4px solid var(--color-accent);background:#fff;border-radius:14px;padding:12px 18px;margin:14px 0}
+.tw{overflow-x:auto;border-radius:var(--r);border:1px solid rgba(185,139,160,.4);background:#fff}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}
+th,td{padding:10px 14px;text-align:start;border-bottom:1px solid var(--color-surface);line-height:1.7}
+th{background:var(--color-text);color:var(--color-bg);font-weight:500}
+.listen{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+/* sim */
+.sim{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px}
+.cv{position:relative;border-radius:var(--r);overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff,var(--color-surface));border:1px solid var(--color-accent);min-width:0;touch-action:none}
+.cv canvas{display:block;width:100%;height:440px;cursor:grab}
+.cv canvas:active{cursor:grabbing}
+.cv .ld{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(100deg,var(--color-surface) 30%,#fff 50%,var(--color-surface) 70%);background-size:200%;animation:sh 1.2s infinite;color:var(--color-muted)}
+@keyframes sh{to{background-position:-200%}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.tools label{display:flex;gap:8px;align-items:center;font-size:15px}
+input[type=range]{accent-color:var(--color-text);width:120px}
+.ib{border:1px solid var(--color-rose);background:#fff;border-radius:12px;width:42px;height:42px;display:grid;place-items:center;cursor:pointer}
+.ib:hover{background:var(--color-surface)}
+.parts{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.pb{display:flex;gap:10px;align-items:center;text-align:start;border:1px solid transparent;background:var(--color-bg);border-radius:12px;padding:6px 10px;cursor:pointer;line-height:1.5;font-size:15px}
+.pb b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--color-accent);display:grid;place-items:center;font-size:13px}
+.pb[aria-pressed=true]{border-color:var(--color-text);background:#fff}
+.info{background:var(--color-text);color:var(--color-bg);border-radius:16px;padding:14px 16px;font-size:15.5px;line-height:1.8}
+.info b{color:var(--color-accent);font-family:var(--font-display);font-size:18px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin-top:8px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tab{border:1px solid var(--color-rose);background:#fff;border-radius:40px;padding:6px 16px;cursor:pointer;min-height:40px}
+.tab[aria-selected=true]{background:var(--color-text);color:var(--color-bg);border-color:var(--color-accent)}
+/* quiz */
+.q{background:#fff;border:1px solid rgba(185,139,160,.4);border-radius:18px;padding:18px;margin-bottom:12px}
+.q h3{font-size:18px;font-family:var(--font-body);font-weight:700;margin-bottom:10px}
+.qt{display:inline-block;background:var(--color-surface);border-radius:20px;padding:0 12px;font-size:13px;margin-bottom:6px;color:var(--color-muted)}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.opt{border:1px solid var(--color-rose);background:var(--color-bg);border-radius:14px;padding:8px 14px;cursor:pointer;text-align:start;line-height:1.6;min-height:44px}
+.opt:hover:not(:disabled){background:var(--color-surface)}
+.opt.ok,.fok{background:#e4f3ea;border-color:var(--color-ok);color:#1c4d36}
+.opt.bad,.fbad{background:#fbe4ea;border-color:var(--color-bad);color:#7a1f35}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;font-size:15.5px;display:flex;gap:8px;align-items:flex-start}
+.fb i{flex:none;width:20px;height:20px;margin-top:5px}
+.fin{padding:8px 14px;border:1px solid var(--color-rose);border-radius:12px;background:var(--color-bg);min-width:0;width:min(100%,260px)}
+.mrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.mrow b{min-width:110px}
+.mrow select{padding:6px 10px;border-radius:12px;border:1px solid var(--color-rose);background:var(--color-bg);max-width:100%}
+.res{text-align:center;padding:24px;border-radius:var(--r);background:linear-gradient(135deg,var(--color-surface),#fff);border:1px solid var(--color-accent)}
+.res .pct{font-family:var(--font-display);font-size:56px;color:var(--color-text);line-height:1.2}
+.bar{height:10px;border-radius:10px;background:var(--color-surface);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--color-pink),var(--color-accent));transition:width .5s}
+.badge{display:inline-flex;gap:6px;align-items:center;padding:4px 14px;border-radius:30px;border:1px solid var(--color-accent);background:#fff;margin:3px;font-size:15px}
+.badge.off{opacity:.5;filter:grayscale(1)}
+.term{display:flex;flex-direction:column;gap:4px}
+.term h3{font-size:20px;margin:0;color:var(--color-text)}
+.search{width:100%;padding:12px 18px;border-radius:40px;border:1px solid var(--color-rose);background:#fff;margin-bottom:16px}
+.seg{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;border:1px solid transparent;background:var(--color-bg);border-radius:12px;padding:8px 12px;margin-top:6px;cursor:pointer;line-height:1.7;font-size:15.5px}
+.seg.on{border-color:var(--color-accent);background:#fff}
+.seg i{flex:none;width:18px;height:18px;margin-top:6px;color:var(--color-rose)}
+.abar{position:fixed;bottom:12px;left:12px;right:292px;z-index:25;background:var(--color-text);color:var(--color-bg);border-radius:60px;padding:8px 14px;display:none;align-items:center;gap:10px;box-shadow:0 14px 40px -10px rgba(87,51,68,.6);border:1px solid var(--color-accent)}
+.abar.show{display:flex}
+.abar p{margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.abar button{background:none;border:1px solid var(--color-accent);color:var(--color-accent);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;cursor:pointer;flex:none}
+.abar button:hover{background:var(--color-accent);color:var(--color-text)}
+.abar select{background:var(--color-text);color:var(--color-bg);border:1px solid var(--color-accent);border-radius:20px;padding:2px 6px}
+footer{margin-right:280px;text-align:center;padding:30px 20px 120px;border-top:1px solid var(--color-accent);color:var(--color-muted)}
+footer b{font-family:var(--font-display);color:var(--color-text);font-size:19px}
+@media(max-width:900px){
+.side{transform:translateX(100%);transition:.3s;box-shadow:-10px 0 40px rgba(87,51,68,.3)}
+.side.open{transform:none}
+.top{display:flex;position:sticky;top:0;z-index:20;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(255,249,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--color-accent)}
+main,footer{margin-right:0}
+.abar{right:12px;border-radius:24px;flex-wrap:wrap}
+.sim{grid-template-columns:minmax(0,1fr)}
+.cv canvas{height:340px}
+.hero{min-height:calc(100vh - 60px)}
+.wrap{padding:22px 16px}
+}
+@media print{.side,.top,.abar,.noprint,footer .btn{display:none!important}main,footer{margin:0}.view{animation:none}.card{box-shadow:none;break-inside:avoid}body{background:#fff}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style id="myndlab-layout-safety">:where(main,section,article,aside,header,footer,nav,div){min-width:0}</style>
+</head>
+<body>
+<header class="top"><div class="brand" style="padding:0;font-size:22px"><i data-lucide="flask-conical"></i>Velunara</div><button class="ib" id="menu" aria-label="فتح القائمة" aria-expanded="false"><i data-lucide="menu"></i></button></header>
+<aside class="side" id="side" aria-label="التنقل"></aside>
+<main id="main" tabindex="-1"></main>
+<footer><div class="orn"></div><p style="margin:0">مختبر الكيمياء | رحلة في عالم التحليل الكهربائي</p><p style="margin:0">إعداد الطالبة: <b>عذاري عبدالكريم الخولاني</b> · الصف الثالث الثانوي</p></footer>
+<div class="abar" id="abar" role="region" aria-label="مشغّل التعليق الصوتي">
+<button id="aprev" aria-label="الفقرة السابقة"><i data-lucide="skip-forward"></i></button>
+<button id="aplay" aria-label="تشغيل أو إيقاف مؤقت"><i data-lucide="pause"></i></button>
+<button id="anext" aria-label="الفقرة التالية"><i data-lucide="skip-back"></i></button>
+<button id="astop" aria-label="إيقاف"><i data-lucide="square"></i></button>
+<p id="atxt" aria-live="polite"></p>
+<select id="arate" aria-label="سرعة الصوت"><option value="0.8">بطيء</option><option value="0.95" selected>عادي</option><option value="1.1">سريع</option></select>
+</div>
+<script>
+/* ===== helpers ===== */
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ic=()=>{try{lucide.createIcons()}catch(e){}};
+const eqH=s=>`<span class="eq">${s}</span>`;
+const eqs=a=>`<div class="eqs">${a.map(x=>`<div class="eqrow"><span>${x[0]}</span>${eqH(x[1])}</div>`).join('')}</div>`;
+let pts=0;const scored=new Set();
+const BADGES=[[10,'شعلة الفضول','sparkles'],[30,'مجرّبة ماهرة','flask-conical'],[60,'العالمة الصغيرة','crown']];
+function addPts(n,key){if(key){if(scored.has(key))return;scored.add(key)}pts+=n;$('#pts').textContent=pts}
+/* ===== content ===== */
+const U=[
+{id:'downs',n:1,ic:'flame',sim:'downs',title:'التحليل الكهربائي لكلوريد الصوديوم المصهور',
+p:['كلوريد الصوديوم الصلب (ملح الطعام) لا يوصل الكهرباء لأن أيوناته مثبتة في البلورة. فإذا صهرناه عند درجة حرارة مرتفعة تتحرر أيوناته Na⁺ وCl⁻ فتتحرك بحرية، ويصبح إلكتروليتًا موصلًا للتيار.','تُنفَّذ العملية صناعيًا في «خلية داونز». وتتكوّن من: وعاء من الفولاذ مبطّن بمادة حرارية، ومصعد مركزي من الجرافيت، ومهبط حديدي على شكل حلقة يحيط بالمصعد، وحاجز شبكي من الفولاذ يفصل بين القطبين حتى لا يلتقي الصوديوم بالكلور فيتفاعلا من جديد. ويُضاف عادةً كلوريد الكالسيوم إلى المصهور لخفض درجة انصهاره فتقلّ الطاقة اللازمة.','عند توصيل مصدر التيار تتجه الأيونات الموجبة Na⁺ إلى المهبط السالب فتكتسب إلكترونًا وتتحول إلى صوديوم سائل يطفو ويُجمع، وتتجه الأيونات السالبة Cl⁻ إلى المصعد الموجب فتفقد إلكترونًا وتتصاعد غاز كلور Cl₂ يُجمع في الأعلى.'],
+eq:[['المهبط (اختزال)','Na⁺ + e⁻ → Na(l)'],['المصعد (أكسدة)','2Cl⁻ → Cl₂(g) + 2e⁻'],['المعادلة الكلية','2NaCl(l) → 2Na(l) + Cl₂(g)']],
+tip:'لموازنة الإلكترونات نضرب معادلة المهبط في 2 فيصبح عدد الإلكترونات المكتسبة مساويًا للمفقودة (2e⁻)، ثم نجمع المعادلتين.',
+say:['مرحبًا يا عزيزتي. في هذه الوحدة نتعلم تحليل كلوريد الصوديوم المصهور في خلية داونز. عندما ينصهر الملح تتحرر أيوناته وتصبح قادرة على توصيل الكهرباء.','عند المهبط، وهو القطب السالب، يكتسب أيون الصوديوم الموجب إلكترونًا واحدًا فيتحول إلى صوديوم سائل. وتُقرأ المعادلة: صوديوم أيون موجب، زائد إلكترون، يعطي صوديوم سائل.','وعند المصعد، وهو القطب الموجب، يفقد أيونان من الكلوريد إلكترونين فيتكوّن غاز الكلور. وتُقرأ: اثنان كلوريد سالب، يعطي كلور غاز، زائد إلكترونين.','والمعادلة الكلية: اثنان كلوريد الصوديوم مصهور، يعطي اثنين صوديوم سائل، زائد كلور غاز.'],
+q:[{t:'mc',q:'ما القطب الذي يتكوّن عنده الصوديوم السائل في خلية داونز؟',o:['المصعد','المهبط','الحاجز الشبكي','الجدار الخارجي'],a:1,w:'الصوديوم أيون موجب يتجه إلى المهبط السالب ويُختزل هناك.'},
+{t:'tf',q:'يوصل كلوريد الصوديوم الصلب التيار الكهربائي مثل المصهور.',a:false,w:'في الحالة الصلبة تكون الأيونات مثبتة، أما في المصهور فهي حرة الحركة.'},
+{t:'fill',q:'يتصاعد عند المصعد غاز ______.',a:['الكلور','كلور'],w:'2Cl⁻ → Cl₂ + 2e⁻ : أكسدة أيونات الكلوريد إلى غاز الكلور.'},
+{t:'mc',q:'ما المعادلة الصحيحة عند المصعد؟',o:['Na⁺ + e⁻ → Na','2Cl⁻ → Cl₂ + 2e⁻','Cl₂ + 2e⁻ → 2Cl⁻','Na → Na⁺ + e⁻'],a:1,w:'عند المصعد تحدث الأكسدة، فتفقد أيونات الكلوريد الإلكترونات.'},
+{t:'tf',q:'يفصل الحاجز الشبكي بين الصوديوم والكلور لمنع تفاعلهما.',a:true,w:'الصوديوم والكلور يتفاعلان بسهولة، لذلك يُفصلان.'}]},
+{id:'brine',n:2,ic:'droplets',sim:'brine',title:'التحليل الكهربائي للمحلول الملحي',
+p:['المحلول الملحي هو كلوريد الصوديوم المذاب في الماء، ففيه أيونات Na⁺ وCl⁻ وجزيئات الماء. وهنا يتنافس الماء والأيونات على التفاعل عند كل قطب.','عند المهبط يكون اختزال الماء أسهل من اختزال أيونات Na⁺، فيتكوّن غاز الهيدروجين وتتحرر أيونات الهيدروكسيد OH⁻. وعند المصعد تتأكسد أيونات الكلوريد فيتصاعد غاز الكلور.','تبقى أيونات Na⁺ في المحلول مع أيونات OH⁻ المتكونة قرب المهبط، فيتكوّن هيدروكسيد الصوديوم NaOH (الصودا الكاوية). والنواتج الثلاثة: الهيدروجين والكلور وهيدروكسيد الصوديوم، مواد صناعية مهمة. ويُستخدم حاجز (غشاء) يمنع اختلاط الكلور بالمحلول القلوي.'],
+eq:[['المهبط (اختزال)','2H₂O(l) + 2e⁻ → H₂(g) + 2OH⁻(aq)'],['المصعد (أكسدة)','2Cl⁻(aq) → Cl₂(g) + 2e⁻'],['المعادلة الكلية','2H₂O(l) + 2NaCl(aq) → H₂(g) + Cl₂(g) + 2NaOH(aq)']],
+tip:'الفرق عن المصهور: هنا لا يتكوّن الصوديوم الفلزي، لأن الماء يُختزل قبله.',
+say:['في هذه الوحدة ندرس تحليل المحلول الملحي. الفرق المهم عن المصهور أن الماء موجود، وهو يتنافس مع الأيونات.','عند المهبط يُختزل الماء، فيتكوّن غاز الهيدروجين وأيونات الهيدروكسيد. وتُقرأ: اثنان ماء سائل، زائد إلكترونين، يعطي هيدروجين غاز، زائد اثنين هيدروكسيد سالب.','عند المصعد يتأكسد الكلوريد فيتصاعد الكلور. وتبقى أيونات الصوديوم في المحلول مع الهيدروكسيد، فيتكوّن هيدروكسيد الصوديوم.'],
+q:[{t:'mc',q:'ما الغاز الناتج عند المهبط في تحليل المحلول الملحي؟',o:['الكلور','الأكسجين','الهيدروجين','ثاني أكسيد الكربون'],a:2,w:'يُختزل الماء عند المهبط فينتج H₂ وأيونات OH⁻.'},
+{t:'tf',q:'يتكوّن الصوديوم الفلزي عند المهبط في المحلول الملحي.',a:false,w:'الماء أسهل اختزالًا من Na⁺، لذلك يتكوّن الهيدروجين.'},
+{t:'fill',q:'تتحد أيونات Na⁺ مع أيونات OH⁻ لتكوين ______ الصوديوم.',a:['هيدروكسيد'],w:'المركب الناتج هو NaOH هيدروكسيد الصوديوم.'},
+{t:'mc',q:'أي معادلة تمثل المهبط في المحلول الملحي؟',o:['2Cl⁻ → Cl₂ + 2e⁻','2H₂O + 2e⁻ → H₂ + 2OH⁻','Na⁺ + e⁻ → Na','2O²⁻ → O₂ + 4e⁻'],a:1,w:'المهبط موضع الاختزال، والمختزَل هو الماء.'}]},
+{id:'alu',n:3,ic:'layers',sim:'alu',title:'استخلاص الألومنيوم',
+p:['الألومنيوم يوجد في خام البوكسيت على صورة أكسيد الألومنيوم Al₂O₃، ولا يمكن اختزاله بالكربون بسهولة، لذلك يُستخلص بالتحليل الكهربائي بطريقة «هول - هيرولت».','يُذاب أكسيد الألومنيوم في الكريوليت المصهور (Na₃AlF₆) لأن درجة انصهار الأكسيد عالية جدًا، والكريوليت يخفضها ويجعل المصهور موصلًا. تُجرى العملية في وعاء فولاذي مبطّن بالجرافيت يعمل مهبطًا، وتتدلى فيه أقطاب جرافيت تعمل مصاعد.','عند المهبط تكتسب أيونات Al³⁺ ثلاثة إلكترونات فيتكوّن ألومنيوم سائل يتجمع في القاع ويُسحب. وعند المصعد تتأكسد أيونات O²⁻ إلى غاز الأكسجين. لكن الأكسجين عند الحرارة العالية يتفاعل مع الجرافيت فيكوّن ثاني أكسيد الكربون، فتتآكل المصاعد وتحتاج إلى استبدال دوري.'],
+eq:[['المهبط (اختزال)','Al³⁺ + 3e⁻ → Al(l)'],['المصعد (أكسدة)','2O²⁻ → O₂(g) + 4e⁻'],['تفاعل الكربون','C(s) + O₂(g) → CO₂(g)']],
+tip:'الجرافيت موصل جيد للكهرباء ويتحمل الحرارة العالية ورخيص، لكنه يحترق بالأكسجين الناتج، فيُستبدل باستمرار.',
+say:['في هذه الوحدة نتعلم استخلاص الألومنيوم بطريقة هول هيرولت. نذيب أكسيد الألومنيوم في الكريوليت المصهور لنخفض درجة الانصهار.','عند المهبط يكتسب أيون الألومنيوم ثلاثي الشحنة الموجبة ثلاثة إلكترونات فيتكوّن ألومنيوم سائل.','وعند المصعد يتأكسد أيون الأكسيد فيتكوّن الأكسجين. ويتفاعل الأكسجين مع الجرافيت فيتكوّن ثاني أكسيد الكربون، ولذلك تتآكل أقطاب الجرافيت.'],
+q:[{t:'mc',q:'لماذا يُذاب أكسيد الألومنيوم في الكريوليت؟',o:['لتلوينه','لخفض درجة الانصهار وزيادة التوصيل','ليتبخر','لإنتاج الهيدروجين'],a:1,w:'درجة انصهار Al₂O₃ مرتفعة جدًا، والكريوليت يخفضها.'},
+{t:'tf',q:'تتآكل مصاعد الجرافيت لأنها تتفاعل مع الأكسجين الناتج.',a:true,w:'C + O₂ → CO₂ فيقلّ الجرافيت تدريجيًا.'},
+{t:'fill',q:'يتجمع الألومنيوم المنصهر عند ______ الخلية.',a:['قاع','القاع','اسفل','أسفل'],w:'الألومنيوم السائل أكثر كثافة من المصهور فيتجمع في القاع.'},
+{t:'mc',q:'كم إلكترونًا يكتسبها أيون Al³⁺ ليصبح ذرة ألومنيوم؟',o:['1','2','3','4'],a:2,w:'الشحنة +3 تعني اكتساب 3 إلكترونات: Al³⁺ + 3e⁻ → Al.'}]},
+{id:'cu',n:4,ic:'sparkle',sim:'cu',title:'تنقية النحاس كهربائيًا',
+p:['النحاس الناتج من الصهر يحتوي شوائب، ولا يصلح للأسلاك الكهربائية إلا إذا كان نقيًا جدًا لأن الشوائب تقلل التوصيل. لذلك يُنقّى بالتحليل الكهربائي.','المصعد: قطعة سميكة من النحاس غير النقي. المهبط: صفيحة رقيقة من النحاس النقي. الإلكتروليت: محلول كبريتات النحاس CuSO₄ المحمّض.','عند المصعد يتأكسد النحاس فيذوب على شكل أيونات Cu²⁺، فينتقل المحلول بهذه الأيونات إلى المهبط حيث تكتسب إلكترونين وترسب نحاسًا نقيًا فتزداد سماكة المهبط. أما الشوائب غير النشطة كالفضة والذهب فلا تذوب، فتسقط أسفل الخلية على هيئة «طين المصعد» ويمكن استخلاصها لقيمتها العالية.'],
+eq:[['المصعد (أكسدة)','Cu(s) → Cu²⁺(aq) + 2e⁻'],['المهبط (اختزال)','Cu²⁺(aq) + 2e⁻ → Cu(s)']],
+tip:'تركيز كبريتات النحاس يبقى ثابتًا تقريبًا: كل ما يذوب من المصعد يترسب على المهبط، وتنقص كتلة المصعد وتزداد كتلة المهبط.',
+say:['في تنقية النحاس نستخدم نحاسًا غير نقي كمصعد، ونحاسًا نقيًا كمهبط، ومحلول كبريتات النحاس إلكتروليتًا.','عند المصعد يذوب النحاس: نحاس صلب، يعطي أيون نحاس موجب اثنين، زائد إلكترونين.','وعند المهبط تترسب أيونات النحاس نحاسًا نقيًا. أما الشوائب فتسقط أسفل الخلية.'],
+q:[{t:'mc',q:'ما مادة المهبط في تنقية النحاس؟',o:['نحاس غير نقي','نحاس نقي','جرافيت','حديد'],a:1,w:'يترسب النحاس النقي على مهبط من النحاس النقي.'},
+{t:'tf',q:'تترسب الشوائب أسفل الخلية.',a:true,w:'الشوائب غير النشطة لا تذوب فتسقط كطين المصعد.'},
+{t:'fill',q:'الإلكتروليت المستخدم هو محلول كبريتات ______.',a:['النحاس'],w:'محلول CuSO₄ يزوّد الخلية بأيونات Cu²⁺.'},
+{t:'mc',q:'ماذا يحدث لكتلة المصعد أثناء التنقية؟',o:['تزداد','تنقص','تبقى ثابتة','تتحول إلى غاز'],a:1,w:'يذوب النحاس من المصعد على صورة Cu²⁺ فتقل كتلته.'}]},
+{id:'ag',n:5,ic:'gem',sim:'ag',title:'الطلاء الكهربائي بالفضة',
+p:['الطلاء الكهربائي يغطي جسمًا (كملعقة معدنية) بطبقة رقيقة من فلز آخر كالفضة، لتحسين المظهر أو الحماية من التآكل.','نجعل الجسم المراد طلاؤه هو المهبط (السالب)، ونجعل قطعة من الفضة النقية هي المصعد (الموجب)، ونغمرهما في محلول يحتوي أيونات الفضة مثل نترات الفضة AgNO₃.','عند المصعد تتأكسد الفضة فتذوب أيونات Ag⁺، وعند المهبط تكتسب أيونات Ag⁺ إلكترونًا وترسب طبقة فضية لامعة على الجسم. وجودة الطلاء تعتمد على التيار الهادئ ونظافة الجسم.'],
+eq:[['المصعد (أكسدة)','Ag(s) → Ag⁺(aq) + e⁻'],['المهبط (اختزال)','Ag⁺(aq) + e⁻ → Ag(s)']],
+tip:'لاحظي أن المعادلتين متعاكستان: ما يذوب من المصعد يترسب على المهبط، لذلك يبقى تركيز Ag⁺ ثابتًا.',
+say:['في الطلاء بالفضة نجعل الجسم المراد طلاؤه هو المهبط، وقطعة الفضة هي المصعد.','عند المصعد: فضة صلبة، تعطي أيون فضة موجب، زائد إلكترون.','وعند المهبط: أيون فضة موجب، زائد إلكترون، يعطي فضة صلبة تغطي سطح الجسم.'],
+q:[{t:'mc',q:'ما القطب الذي يوصَّل به الجسم المراد طلاؤه؟',o:['المصعد','المهبط','الحاجز','الجرافيت'],a:1,w:'الترسيب (الاختزال) يحدث عند المهبط، فنضع الجسم هناك.'},
+{t:'tf',q:'المصعد في طلاء الفضة مصنوع من الفضة.',a:true,w:'يذوب منه Ag⁺ ليعوّض ما يترسب.'},
+{t:'fill',q:'المعادلة Ag⁺ + e⁻ → Ag تحدث عند ______.',a:['المهبط'],w:'اكتساب الإلكترونات اختزال، والاختزال عند المهبط.'},
+{t:'match',q:'صلي كل مصطلح بوظيفته:',p:[['المصعد','تحدث عنده الأكسدة'],['المهبط','تحدث عنده الاختزال'],['الإلكتروليت','محلول أو مصهور يوصل الأيونات']],w:'الأكسدة عند المصعد (Anode)، والاختزال عند المهبط، والإلكتروليت ناقل للأيونات.'}]}
+];
+const INTRO={id:'intro',title:'مقدمة الدرس',say:['هل تساءلتِ كيف نحصل على الألومنيوم أو الكلور؟ بعض التفاعلات لا تحدث وحدها، فنُجبرها بالطاقة الكهربائية. وهذا هو التحليل الكهربائي.','التحليل الكهربائي هو استخدام التيار الكهربائي المستمر لإحداث تفاعل أكسدة واختزال غير تلقائي داخل الخلية الإلكتروليتية.','الفرق بين الخلية الجلفانية والإلكتروليتية: في الجلفانية يحدث تفاعل تلقائي وينتج تيار، وفي الإلكتروليتية نعطي تيارًا من مصدر خارجي ليحدث تفاعل غير تلقائي. وفي الحالتين تحدث الأكسدة عند المصعد والاختزال عند المهبط.'],
+q:[{t:'mc',q:'لماذا نحتاج الطاقة الكهربائية في الخلية الإلكتروليتية؟',o:['لأن التفاعل غير تلقائي','لأن التفاعل تلقائي','لتبريد المحلول','لإزالة الأيونات'],a:0,w:'التفاعل لا يحدث من تلقاء نفسه، فيُدفع بطاقة كهربائية خارجية.'},
+{t:'tf',q:'في الخلية الإلكتروليتية المصعد هو القطب الموجب.',a:true,w:'يتصل المصعد بالقطب الموجب للمصدر، وتحدث عنده الأكسدة.'},
+{t:'fill',q:'تحدث الأكسدة عند ______ والاختزال عند المهبط.',a:['المصعد'],w:'الأكسدة دائمًا عند المصعد في كل أنواع الخلايا.'},
+{t:'match',q:'صلي المصطلح بالتعريف:',p:[['الأكسدة','فقد الإلكترونات'],['الاختزال','اكتساب الإلكترونات'],['الإلكتروليت','مادة موصلة بأيوناتها الحرة']],w:'الأكسدة فقد، والاختزال اكتساب، والإلكتروليت يوصل بالأيونات.'}]};
+const GLOS=[['التحليل الكهربائي','استخدام التيار الكهربائي المستمر لإحداث تفاعل أكسدة واختزال غير تلقائي.'],['الخلية الإلكتروليتية','خلية تحوّل الطاقة الكهربائية إلى طاقة كيميائية.'],['المصعد (Anode)','القطب الذي تحدث عنده الأكسدة، وهو موجب في الخلية الإلكتروليتية.'],['المهبط (Cathode)','القطب الذي يحدث عنده الاختزال، وهو سالب في الخلية الإلكتروليتية.'],['الأكسدة','عملية فقد الإلكترونات وزيادة عدد التأكسد.'],['الاختزال','عملية اكتساب الإلكترونات ونقص عدد التأكسد.'],['الإلكتروليت','مادة تُوصِّل الكهرباء في حالة الانصهار أو المحلول بسبب أيوناتها الحرة.'],['خلية داونز','خلية صناعية لتحليل كلوريد الصوديوم المصهور إلى صوديوم وكلور.'],['الكريوليت','Na₃AlF₆ مصهور يُذاب فيه أكسيد الألومنيوم لخفض درجة الانصهار.'],['طريقة هول - هيرولت','طريقة صناعية لاستخلاص الألومنيوم بالتحليل الكهربائي لأكسيده المذاب.'],['الطلاء الكهربائي','ترسيب طبقة رقيقة من فلز على جسم موصل باستخدام التيار الكهربائي.'],['طين المصعد','الشوائب غير النشطة التي تسقط أسفل خلية تنقية النحاس.']];
+const CH=[['أي القطبين موجب في الخلية الإلكتروليتية؟',['المصعد','المهبط'],0,'المصعد متصل بالقطب الموجب للبطارية.'],['ماذا يُنتج المهبط في المحلول الملحي؟',['كلور','هيدروجين','صوديوم'],1,'يُختزل الماء فينتج H₂.'],['أي مادة تتآكل في خلية استخلاص الألومنيوم؟',['الجرافيت','الكريوليت'],0,'يتفاعل الجرافيت مع O₂ ليعطي CO₂.'],['ما شحنة أيون النحاس في كبريتات النحاس؟',['+1','+2','+3'],1,'Cu²⁺'],['أين نضع الملعقة عند الطلاء بالفضة؟',['المصعد','المهبط'],1,'الترسيب يحدث عند المهبط.'],['ما اتجاه الإلكترونات في الدائرة الخارجية؟',['من المصعد إلى المهبط','من المهبط إلى المصعد'],0,'تخرج الإلكترونات من المصعد وتصل إلى المهبط عبر المصدر.']];
+/* ===== 3D sims ===== */
+const SIMS={
+downs:{name:'خلية داونز',liq:[200,205,215,.45],L:{col:[120,130,150],n:'مهبط حديدي'},R:{col:[60,55,70],n:'مصعد جرافيت'},cat:['#E9AFC6','Na⁺'],an:['#D6B56D','Cl⁻'],pl:{m:'rise',col:'#c8ccd6',n:'صوديوم سائل Na'},pr:{m:'rise',col:'#e6e29a',n:'غاز الكلور Cl₂'},gauze:1,
+parts:[['المهبط الحديدي',[-1.2,.4,0],'قطب سالب: تُختزل عنده أيونات Na⁺ إلى صوديوم سائل.'],['المصعد الجرافيتي',[1.2,.4,0],'قطب موجب: تتأكسد عنده أيونات Cl⁻ إلى غاز الكلور.'],['مصهور NaCl',[0,-.6,.9],'الإلكتروليت: أيوناته Na⁺ وCl⁻ حرة الحركة.'],['الحاجز الشبكي',[0,.1,0],'يفصل الصوديوم عن الكلور فلا يتفاعلان.'],['مصدر التيار',[0,2.2,0],'يدفع الإلكترونات من المصعد إلى المهبط.'],['ناتج الصوديوم',[-.95,.85,0],'صوديوم سائل أخف من المصهور فيطفو ويُجمع.']]},
+brine:{name:'المحلول الملحي',liq:[230,210,225,.4],L:{col:[140,145,160],n:'مهبط'},R:{col:[60,55,70],n:'مصعد'},cat:['#E9AFC6','Na⁺'],an:['#D6B56D','Cl⁻'],pl:{m:'rise',col:'#ffffff',n:'غاز الهيدروجين H₂'},pr:{m:'rise',col:'#e6e29a',n:'غاز الكلور Cl₂'},gauze:1,
+parts:[['المهبط',[-1.2,.4,0],'تُختزل عنده جزيئات الماء: 2H₂O + 2e⁻ → H₂ + 2OH⁻'],['المصعد',[1.2,.4,0],'تتأكسد عنده أيونات الكلوريد إلى غاز الكلور.'],['المحلول الملحي',[0,-.6,.9],'ماء + أيونات Na⁺ وCl⁻. تبقى Na⁺ مع OH⁻ فتكوّن NaOH.'],['الغشاء الحاجز',[0,.1,0],'يمنع اختلاط الكلور بالمحلول القلوي.'],['مصدر التيار',[0,2.2,0],'يدفع الإلكترونات عبر الدائرة الخارجية.'],['فقاعات H₂',[-.95,.85,0],'هيدروجين يتصاعد عند المهبط ويبقى NaOH في المحلول.']]},
+alu:{name:'استخلاص الألومنيوم',liq:[245,215,170,.5],L:{col:[85,80,95],n:'مهبط (بطانة جرافيت)'},R:{col:[50,45,58],n:'مصعد جرافيت'},cat:['#E9AFC6','Al³⁺'],an:['#D6B56D','O²⁻'],pl:{m:'sink',col:'#d9dde6',n:'ألومنيوم سائل Al'},pr:{m:'rise',col:'#cfc7cf',n:'O₂ ثم CO₂'},floorMetal:1,
+parts:[['المهبط (بطانة الجرافيت)',[-1.2,.4,0],'يختزل Al³⁺: Al³⁺ + 3e⁻ → Al(l).'],['مصعد الجرافيت',[1.2,.4,0],'تتأكسد عنده O²⁻ وتتآكل بتفاعل C مع O₂.'],['الكريوليت المصهور',[0,-.4,.9],'يذيب Al₂O₃ ويخفض درجة الانصهار.'],['الألومنيوم المنصهر',[-.5,-1.15,.2],'يتجمع في القاع ويُسحب.'],['مصدر التيار',[0,2.2,0],'تيار كبير يحافظ على الصهر.'],['غاز CO₂',[1,.9,0],'ينتج من تفاعل C(s) + O₂(g) → CO₂(g).']]},
+cu:{name:'تنقية النحاس',liq:[120,170,230,.45],L:{col:[205,120,85],n:'مهبط نحاس نقي'},R:{col:[170,100,80],n:'مصعد نحاس غير نقي',thick:.5},cat:['#4a90d9','Cu²⁺'],an:['#D6B56D','SO₄²⁻'],pl:{m:'plate',col:'#e08a5c',n:'ترسب نحاس نقي'},pr:{m:'sludge',col:'#5a4a45',n:'طين المصعد'},floor:1,
+parts:[['المهبط (نحاس نقي)',[-1.2,.4,0],'تترسب عليه Cu²⁺ نحاسًا نقيًا: Cu²⁺ + 2e⁻ → Cu.'],['المصعد (نحاس غير نقي)',[1.2,.4,0],'يذوب: Cu → Cu²⁺ + 2e⁻ وتنقص كتلته.'],['محلول CuSO₄',[0,-.4,.9],'إلكتروليت أزرق يحمل أيونات Cu²⁺ بين القطبين.'],['طين المصعد',[1.1,-1.15,.2],'شوائب كالفضة والذهب لا تذوب فتسقط للأسفل.'],['مصدر التيار',[0,2.2,0],'يدفع الإلكترونات من المصعد إلى المهبط.'],['طبقة النحاس النقي',[-.95,.2,0],'تزداد سماكتها مع الزمن.']]},
+ag:{name:'الطلاء بالفضة',liq:[225,230,240,.4],L:{col:[170,175,185],n:'الملعقة (المهبط)',spoon:1},R:{col:[215,218,225],n:'قضيب فضة (المصعد)'},cat:['#E9AFC6','Ag⁺'],an:['#B98BA0','NO₃⁻'],pl:{m:'plate',col:'#f2f4f8',n:'طبقة فضة'},pr:{m:'none',col:'#fff',n:''},
+parts:[['الجسم المراد طلاؤه (المهبط)',[-1.2,.4,0],'يتصل بالقطب السالب وتترسب عليه الفضة: Ag⁺ + e⁻ → Ag.'],['قضيب الفضة (المصعد)',[1.2,.4,0],'يذوب: Ag → Ag⁺ + e⁻ ليعوّض الأيونات.'],['محلول نترات الفضة',[0,-.4,.9],'يحتوي أيونات Ag⁺ الضرورية للطلاء.'],['مصدر التيار',[0,2.2,0],'تيار هادئ يعطي طلاءً أملس.'],['طبقة الفضة',[-.95,.2,0],'طبقة رقيقة لامعة تغطي المهبط.']]}
+};
+function mountSim(el,key){
+const C=SIMS[key];el.innerHTML=`<div class="sim"><div><div class="cv"><canvas role="img" aria-label="محاكاة ثلاثية الأبعاد لـ ${C.name}: اسحبي للتدوير وبالعجلة للتقريب"></canvas><div class="ld">جارٍ تجهيز المختبر…</div></div>
+<div class="tools"><button class="ib" data-a="zin" aria-label="تقريب"><i data-lucide="zoom-in"></i></button><button class="ib" data-a="zout" aria-label="إبعاد"><i data-lucide="zoom-out"></i></button><button class="ib" data-a="play" aria-label="إيقاف مؤقت"><i data-lucide="pause"></i></button><button class="ib" data-a="front" aria-label="منظر أمامي"><i data-lucide="square"></i></button><button class="ib" data-a="top" aria-label="منظر علوي"><i data-lucide="arrow-down-to-line"></i></button><button class="ib" data-a="side" aria-label="منظر جانبي"><i data-lucide="rotate-3d"></i></button><label>السرعة <input type="range" min="0.2" max="3" step="0.1" value="1" data-a="spd" aria-label="سرعة الحركة"></label></div>
+<div class="leg"><span><i style="background:${C.cat[0]}"></i>أيون موجب ${C.cat[1]}</span><span><i style="background:${C.an[0]}"></i>أيون سالب ${C.an[1]}</span><span><i style="background:#fff;border:2px solid var(--color-text)"></i>إلكترونات</span>${C.pl.n?`<span><i style="background:${C.pl.col};border:1px solid #999"></i>${C.pl.n}</span>`:''}${C.pr.n?`<span><i style="background:${C.pr.col};border:1px solid #999"></i>${C.pr.n}</span>`:''}</div></div>
+<div><div class="card pink" style="padding:14px"><b>أجزاء الخلية</b> — اضغطي على النقاط الذهبية أو الأسماء:<div class="parts">${C.parts.map((p,i)=>`<button class="pb" data-p="${i}" aria-pressed="false"><b>${i+1}</b>${p[0]}</button>`).join('')}</div><div class="info" aria-live="polite" id="inf"><b>الكاثود والأنود</b><br>اختاري جزءًا لمعرفة اسمه ووظيفته. المهبط (−) على اليسار والمصعد (+) على اليمين.</div></div></div></div>`;ic();
+const cv=$('canvas',el),g=cv.getContext('2d');let W,H,yaw=.55,pit=.3,zoom=1,spd=1,play=true,sel=-1,T=0,last=performance.now(),scr=[];
+const rnd=()=>Math.random();
+const cats=Array.from({length:16},()=>({t:rnd(),y:-1+rnd()*1.7,z:-.9+rnd()*1.8}));
+const ans=Array.from({length:16},()=>({t:rnd(),y:-1+rnd()*1.7,z:-.9+rnd()*1.8}));
+const mk=()=>Array.from({length:9},()=>({t:rnd(),z:-.5+rnd()*1,dx:rnd()*.2,r:.05+rnd()*.05}));
+const bl=mk(),br=mk(),sl=Array.from({length:10},()=>({t:rnd(),z:-.5+rnd()*1}));
+const path=[[1.2,1.65,0],[1.2,2.3,0],[.35,2.3,0],[-.35,2.3,0],[-1.2,2.3,0],[-1.2,1.65,0]];
+const els=Array.from({length:14},(_,i)=>i/14);
+function resize(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(resize).observe(cv);resize();
+function P(p){const[x,y,z]=p,c=Math.cos(yaw),s=Math.sin(yaw),x1=x*c+z*s,z1=-x*s+z*c,cp=Math.cos(pit),sp=Math.sin(pit),y1=y*cp-z1*sp,z2=y*sp+z1*cp,k=9/(9+z2),S=zoom*Math.min(W*.9,H*1.25)/6.4;return{x:W/2+x1*S*k,y:H*.55-(y1-.3)*S*k,z:z2,k,S}}
+const FA=[[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]],FS=[.8,1.05,.7,1.1,.9,.85];
+function box(cx,cy,cz,w,h,d,col,al,out){const v=[];for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1])v.push([cx+dx*w/2,cy+dy*h/2,cz+dz*d/2]);
+const o=[0,1,3,2,4,5,7,6].map(i=>v[i]);const q=o.map(P);const fs=FA.map((f,i)=>({f,i,z:f.reduce((a,j)=>a+q[j].z,0)/4})).sort((a,b)=>b.z-a.z);
+for(const F of fs){g.beginPath();F.f.forEach((j,n)=>n?g.lineTo(q[j].x,q[j].y):g.moveTo(q[j].x,q[j].y));g.closePath();const s=FS[F.i];g.fillStyle=`rgba(${Math.min(255,col[0]*s)|0},${Math.min(255,col[1]*s)|0},${Math.min(255,col[2]*s)|0},${al})`;g.fill();if(out){g.strokeStyle=out;g.lineWidth=1;g.stroke()}}}
+function edges(cx,cy,cz,w,h,d,st){const v=[];for(const dx of[-1,1])for(const dy of[-1,1])for(const dz of[-1,1])v.push(P([cx+dx*w/2,cy+dy*h/2,cz+dz*d/2]));g.strokeStyle=st;g.lineWidth=1.6;g.beginPath();for(const[a,b]of[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]]){g.moveTo(v[a].x,v[a].y);g.lineTo(v[b].x,v[b].y)}g.stroke()}
+function ball(p,r,col,ring,txt){const q=P(p),R=r*q.S*q.k;g.beginPath();g.arc(q.x,q.y,R,0,7);g.fillStyle=col;g.fill();g.strokeStyle=ring||'rgba(87,51,68,.5)';g.lineWidth=1;g.stroke();if(txt&&R>7){g.fillStyle='#573344';g.font=`700 ${Math.max(8,R*.9)}px sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,q.x,q.y)}}
+function wirePos(f){const L=[];let tot=0;for(let i=0;i<path.length-1;i++){const a=path[i],b=path[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);L.push(l);tot+=l}let d=f*tot;for(let i=0;i<L.length;i++){if(d<=L[i]){const a=path[i],b=path[i+1],u=d/L[i];return[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,0]}d-=L[i]}return path[5]}
+function frame(now){if(!el.isConnected)return;requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(play)T+=dt*spd;
+if(!W)return;g.clearRect(0,0,W,H);const ld=$('.ld',el);if(ld)ld.remove();
+const lq=C.liq,xs=[-1.2,1.2],items=[];
+box(0,-.22,0,4.2,2.05,2.2,lq,lq[3]*.7,'rgba(255,255,255,.35)');
+if(C.floor)box(0,-1.22,0,4.1,.06,2.1,[120,90,80],.9);
+if(C.floorMetal){box(-.4,-1.15,0,2.6,.14,1.8,[215,220,230],.95)}
+const cs=Math.min(1,(T%24)/24);
+function electrode(side){const x=xs[side],E=side?C.R:C.L,w=E.thick||.3;items.push({z:P([x,.4,0]).z,d:()=>{
+if(E.spoon){box(x,.9,0,.14,1.4,.5,E.col,1,'rgba(0,0,0,.2)');box(x,-.2,0,.2,.8,1.1,E.col,1,'rgba(0,0,0,.2)')}else box(x,.4,0,w,2.5,1.3,E.col,1,'rgba(0,0,0,.25)');
+if(!side&&C.pl.m==='plate'){const th=.05+.14*cs;box(x+.15+th/2,E.spoon?-.2:.4,0,th,E.spoon?.82:2.1,E.spoon?1.12:1.32,hex(C.pl.col),.95)}
+if(side&&key==='cu'){}}})}
+function hex(h){const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]}
+electrode(0);electrode(1);
+if(C.gauze)items.push({z:P([0,.1,0]).z,d:()=>box(0,.1,0,.05,2.3,1.9,[200,190,200],.25,'rgba(87,51,68,.35)')});
+items.push({z:P([0,2.3,0]).z,d:()=>{box(0,2.3,0,.7,.4,.5,[87,51,68],1);const a=P([.2,2.3,.27]),b=P([-.2,2.3,.27]);g.font='700 15px sans-serif';g.fillStyle='#D6B56D';g.textAlign='center';g.textBaseline='middle';g.fillText('+',a.x,a.y);g.fillText('−',b.x,b.y)}});
+items.push({z:P([0,2.3,0]).z+.01,d:()=>{g.strokeStyle='#D6B56D';g.lineWidth=3;g.beginPath();path.forEach((p,i)=>{const q=P(p);i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y)});g.stroke()}});
+els.forEach(e=>{const f=((e+T*.12)%1),p=wirePos(f);items.push({z:P(p).z-.05,d:()=>ball(p,.065,'#fff','#573344')})});
+cats.forEach(c=>{const t=(c.t+T*.07)%1;const p=[.95-1.9*t,c.y+Math.sin(T*3+c.z*5)*.05,c.z];items.push({z:P(p).z,d:()=>ball(p,.1,C.cat[0],'#573344',C.cat[1].length<4?'+':'')})});
+ans.forEach(c=>{const t=(c.t+T*.06)%1;const p=[-.95+1.9*t,c.y+Math.cos(T*3+c.z*5)*.05,c.z];items.push({z:P(p).z,d:()=>ball(p,.11,C.an[0],'#573344','−')})});
+function prod(arr,def,side){if(def.m==='none'||def.m==='plate')return;arr.forEach(b=>{const t=(b.t+T*.18)%1;let y,x=xs[side]+(side?-.3:.3)+b.dx*(side?-1:1);if(def.m==='rise')y=-.7+1.6*t;else if(def.m==='sink'){y=.3-1.4*t}else{y=-.2-.95*t;x=1.2-.3-b.dx*2}const p=[x,y,b.z];items.push({z:P(p).z,d:()=>ball(p,b.r,def.col,'rgba(87,51,68,.4)')})})}
+prod(bl,C.pl,0);prod(br,C.pr,1);
+items.sort((a,b)=>b.z-a.z).forEach(i=>i.d());
+box(0,-1.27,0,4.4,.12,2.4,[185,139,160],.9);edges(0,0,0,4.4,2.6,2.4,'rgba(87,51,68,.55)');
+g.strokeStyle='rgba(87,51,68,.5)';g.setLineDash([5,4]);g.beginPath();const a=P([-2.1,.78,1.1]),b=P([2.1,.78,1.1]);g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();g.setLineDash([]);
+scr=C.parts.map((p,i)=>{const q=P(p[1]);const r=11+(i===sel?3+Math.sin(T*8)*2:0);g.beginPath();g.arc(q.x,q.y,r,0,7);g.fillStyle=i===sel?'#573344':'#D6B56D';g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.fillStyle=i===sel?'#D6B56D':'#573344';g.font='700 13px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(i+1,q.x,q.y+.5);return q});
+const lb=P([-1.2,-1.5,0]),rb=P([1.2,-1.5,0]);g.fillStyle='#573344';g.font='700 14px Tajawal,sans-serif';g.textAlign='center';g.fillText('المهبط (−) اختزال',lb.x,lb.y+14);g.fillText('المصعد (+) أكسدة',rb.x,rb.y+14);}
+requestAnimationFrame(frame);
+function pick(i){sel=i;$$('.pb',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.p==i));$('#inf',el).innerHTML=`<b>${C.parts[i][0]}</b><br>${C.parts[i][2]}`}
+let dr=null;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);dr={x:e.clientX,y:e.clientY,mv:0}};
+cv.onpointermove=e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;dr.mv+=Math.abs(dx)+Math.abs(dy);yaw+=dx*.008;pit=Math.max(-.2,Math.min(1.4,pit+dy*.006));dr.x=e.clientX;dr.y=e.clientY};
+cv.onpointerup=e=>{if(dr&&dr.mv<6){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=-1,bd=30;scr.forEach((q,i)=>{const d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;b=i}});if(b>=0)pick(b)}dr=null};
+cv.onwheel=e=>{e.preventDefault();zoom=Math.max(.6,Math.min(2.2,zoom*(e.deltaY<0?1.08:.93)))};
+el.onclick=e=>{const b=e.target.closest('[data-a],[data-p]');if(!b)return;if(b.dataset.p!=null)return pick(+b.dataset.p);const a=b.dataset.a;if(a==='zin')zoom=Math.min(2.2,zoom*1.15);if(a==='zout')zoom=Math.max(.6,zoom/1.15);if(a==='play'){play=!play;b.innerHTML=`<i data-lucide="${play?'pause':'play'}"></i>`;b.setAttribute('aria-label',play?'إيقاف مؤقت':'تشغيل');ic()}if(a==='front'){yaw=0;pit=.05}if(a==='top'){yaw=0;pit=1.35}if(a==='side'){yaw=1.4;pit=.15}};
+$('[data-a=spd]',el).oninput=e=>spd=+e.target.value}
+/* ===== audio ===== */
+const A={q:[],i:0,on:false,paused:false,title:'',voice:null};
+function pickVoice(){const v=speechSynthesis.getVoices();A.voice=v.find(x=>/^ar/i.test(x.lang)&&/female|hoda|zariyah|laila|salma|maged/i.test(x.name))||v.find(x=>/^ar/i.test(x.lang))||null}
+if('speechSynthesis'in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function aSay(){if(!('speechSynthesis'in window)){$('#atxt').textContent='متصفحك لا يدعم الصوت. يمكنك قراءة النص أمامك.';return}
+speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(A.q[A.i]);u.lang='ar-SA';if(A.voice)u.voice=A.voice;u.rate=+$('#arate').value;u.pitch=1.05;u.onend=()=>{if(A.on&&!A.paused&&A.i<A.q.length-1){A.i++;aSay()}else if(A.i>=A.q.length-1){A.on=false;aUI()}};u.onerror=()=>{};A.on=true;A.paused=false;aUI();setTimeout(()=>speechSynthesis.speak(u),60)}
+function aUI(){$('#abar').classList.add('show');$('#atxt').textContent=`${A.title} (${A.i+1}/${A.q.length}): ${A.q[A.i]}`;$('#aplay').innerHTML=`<i data-lucide="${A.on&&!A.paused?'pause':'play'}"></i>`;$$('.seg').forEach(s=>s.classList.toggle('on',s.dataset.k===A.title&&+s.dataset.i===A.i&&A.on));ic()}
+function aStart(title,arr,i=0){A.q=arr;A.title=title;A.i=i;aSay()}
+$('#aplay').onclick=()=>{if(!A.q.length)return;if(A.on&&!A.paused){speechSynthesis.cancel();A.paused=true;aUI()}else{A.paused=false;aSay()}};
+$('#anext').onclick=()=>{if(A.i<A.q.length-1){A.i++;A.paused=false;aSay()}};
+$('#aprev').onclick=()=>{if(A.i>0){A.i--;A.paused=false;aSay()}};
+$('#astop').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();A.on=false;$('#abar').classList.remove('show');$$('.seg').forEach(s=>s.classList.remove('on'))};
+$('#arate').onchange=()=>{if(A.on&&!A.paused)aSay()};
+function segs(key,title,arr){return `<div class="card" style="margin-top:12px"><div class="listen"><button class="btn gold sm" data-say="${key}"><i data-lucide="volume-2"></i>استمعي لشرح المعلمة</button></div>${arr.map((s,i)=>`<button class="seg" data-k="${title}" data-i="${i}" data-sk="${key}"><i data-lucide="play-circle"></i><span>${s}</span></button>`).join('')}</div>`}
+const SAY={};[INTRO,...U].forEach(x=>SAY[x.id]=[x.title,x.say]);
+SAY.summary=['الملخص النهائي',['لنراجع معًا. التحليل الكهربائي يحوّل الطاقة الكهربائية إلى طاقة كيميائية. في الخلية الإلكتروليتية المصعد موجب وتحدث عنده الأكسدة، والمهبط سالب ويحدث عنده الاختزال.','مصهور كلوريد الصوديوم يعطي صوديوم وكلورًا. المحلول الملحي يعطي هيدروجين وكلورًا وهيدروكسيد الصوديوم. أكسيد الألومنيوم يعطي ألومنيوم وأكسجينًا. تنقية النحاس ترسب نحاسًا نقيًا على المهبط. والطلاء يغطي الجسم بالفضة.']];
+document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){const k=s.dataset.say;return aStart(SAY[k][0],SAY[k][1])}const g=e.target.closest('.seg');if(g){const k=g.dataset.sk;aStart(SAY[k][0],SAY[k][1],+g.dataset.i)}});
+/* ===== quiz ===== */
+const QS={},SC={};
+const norm=s=>s.replace(/[\u064B-\u0652ـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').trim().replace(/^ال/,'');
+function quiz(id,qs){QS[id]={qs,done:{},ok:0};return `<div id="qz-${id}">${qs.map((q,i)=>qHTML(id,q,i)).join('')}<div class="res" id="res-${id}" hidden></div></div>`}
+const TN={mc:'اختيار من متعدد',tf:'صح أو خطأ',fill:'أكملي الفراغ',match:'توصيل المصطلح بالتعريف'};
+function qHTML(id,q,i){let b='';if(q.t==='mc')b=`<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-qz="${id}" data-i="${i}" data-j="${j}">${/[⁺⁻→₂]/.test(o)?`<span class="eq">${o}</span>`:o}</button>`).join('')}</div>`;
+if(q.t==='tf')b=`<div class="opts"><button class="opt" data-qz="${id}" data-i="${i}" data-j="1"><i data-lucide="check"></i> صح</button><button class="opt" data-qz="${id}" data-i="${i}" data-j="0"><i data-lucide="x"></i> خطأ</button></div>`;
+if(q.t==='fill')b=`<div class="mrow"><input class="fin" id="f-${id}-${i}" aria-label="إجابتك" placeholder="اكتبي إجابتك"><button class="btn sm" data-fill="${id}" data-i="${i}">تحقق</button></div>`;
+if(q.t==='match'){const defs=q.p.map(x=>x[1]).sort((a,b)=>a.localeCompare(b,'ar'));b=q.p.map((x,k)=>`<div class="mrow"><b>${x[0]}</b><select id="m-${id}-${i}-${k}" aria-label="تعريف ${x[0]}"><option value="">اختاري…</option>${defs.map(d=>`<option>${d}</option>`).join('')}</select></div>`).join('')+`<button class="btn sm" data-match="${id}" data-i="${i}">تحقق</button>`}
+return `<div class="q" id="q-${id}-${i}"><span class="qt">${i+1}. ${TN[q.t]}</span><h3>${q.q}</h3>${b}<div class="fbw" aria-live="polite"></div></div>`}
+function finish(id,i,ok,mark){const Q=QS[id],q=Q.qs[i],box=$(`#q-${id}-${i}`);Q.done[i]=1;if(ok){Q.ok++;addPts(5,id+i)}
+$('.fbw',box).innerHTML=`<div class="fb ${ok?'fok':'fbad'}"><i data-lucide="${ok?'check-circle-2':'x-circle'}"></i><span><b>${ok?'أحسنتِ! إجابة صحيحة. ':'ليست صحيحة. '}</b>${q.t==='fill'&&!ok?'الإجابة: '+q.a[0]+'. ':''}${q.w}</span></div>`;$$('button,input,select',box).forEach(x=>x.disabled=true);ic();
+if(Object.keys(Q.done).length===Q.qs.length){const p=Math.round(Q.ok/Q.qs.length*100);SC[id]=p;const r=$(`#res-${id}`);r.hidden=false;r.innerHTML=`<div class="pct">${p}%</div><b>${Q.ok} من ${Q.qs.length} إجابات صحيحة</b><div class="bar"><i style="width:${p}%"></i></div><p>${p===100?'ممتاز! أنتِ عالمة صغيرة حقًا 🎀':p>=60?'عمل جميل، راجعي التفسيرات وحاولي الوصول إلى 100%.':'لا بأس، اقرئي الشرح مرة أخرى وأعيدي المحاولة.'}</p><button class="btn gold" data-retry="${id}"><i data-lucide="rotate-ccw"></i>إعادة الاختبار</button>`;ic()}}
+document.addEventListener('click',e=>{let b;
+if(b=e.target.closest('[data-qz]')){const id=b.dataset.qz,i=+b.dataset.i,j=+b.dataset.j,q=QS[id].qs[i];let ok=q.t==='mc'?j===q.a:(j===1)===q.a;$$(`#q-${id}-${i} .opt`).forEach(o=>{const oj=+o.dataset.j,right=q.t==='mc'?oj===q.a:(oj===1)===q.a;if(right)o.classList.add('ok');else if(oj===j)o.classList.add('bad')});finish(id,i,ok)}
+else if(b=e.target.closest('[data-fill]')){const id=b.dataset.fill,i=+b.dataset.i,v=norm($(`#f-${id}-${i}`).value);if(!v)return;finish(id,i,QS[id].qs[i].a.some(a=>norm(a)===v))}
+else if(b=e.target.closest('[data-match]')){const id=b.dataset.match,i=+b.dataset.i,q=QS[id].qs[i];let ok=true,any=true;q.p.forEach((x,k)=>{const s=$(`#m-${id}-${i}-${k}`);if(!s.value)any=false;const r=s.value===x[1];if(!r)ok=false;s.classList.add(r?'fok':'fbad')});if(!any)return;finish(id,i,ok)}
+else if(b=e.target.closest('[data-retry]')){const id=b.dataset.retry;[...scored].filter(k=>k.startsWith(id)).forEach(k=>{scored.delete(k);pts-=5});$('#pts').textContent=pts;const w=$(`#qz-${id}`);w.outerHTML=quiz(id,QS[id].qs);ic()}});
+/* ===== pages ===== */
+const NAV=[['home','الرئيسية','house'],['intro','مقدمة الدرس','book-open'],['sep','وحدات الدرس'],...U.map(u=>[u.id,u.n+'. '+u.title.replace('التحليل الكهربائي ','').replace('كهربائيًا',''),u.ic]),['sep','التجربة والتقييم'],['sim','المحاكاة ثلاثية الأبعاد','box'],['audio','التعليق الصوتي','volume-2'],['quiz','الاختبارات والأنشطة','list-checks'],['chal','تحدي العالمة الصغيرة','trophy'],['dict','قاموس المصطلحات','book-a'],['sum','الملخص النهائي','file-text']];
+const head=(i,t,k)=>`<div class="pagehead"><div class="ic"><i data-lucide="${i}"></i></div><div><div class="kicker">${k}</div><h1>${t}</h1></div></div><div class="orn" style="margin:10px 0 0;margin-inline-start:0"></div>`;
+const P_={
+home:()=>`<section class="hero"><span class="fl" style="width:90px;height:90px;top:12%;right:10%;background:var(--color-pink)"></span><span class="fl" style="width:46px;height:46px;top:62%;left:8%;background:var(--color-accent);animation-delay:-3s"></span><span class="fl" style="width:130px;height:130px;bottom:8%;right:22%;background:var(--color-surface);animation-delay:-5s"></span><span class="fl" style="width:28px;height:28px;top:20%;left:24%;background:var(--color-rose);animation-delay:-2s"></span>
+<svg class="mol" style="top:6%;left:5%" width="150" height="150" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#B98BA0" stroke-width="2" fill="none"><polygon points="50,10 85,30 85,70 50,90 15,70 15,30"/><line x1="50" y1="10" x2="50" y2="90"/></g><g fill="#E9AFC6" stroke="#573344"><circle cx="50" cy="10" r="7"/><circle cx="85" cy="30" r="7"/><circle cx="85" cy="70" r="7" fill="#D6B56D"/><circle cx="50" cy="90" r="7"/><circle cx="15" cy="70" r="7" fill="#D6B56D"/><circle cx="15" cy="30" r="7"/></g></svg>
+<svg class="mol" style="bottom:6%;right:5%;animation-direction:reverse" width="120" height="120" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#D6B56D" stroke-width="2"><line x1="50" y1="50" x2="15" y2="25"/><line x1="50" y1="50" x2="85" y2="25"/><line x1="50" y1="50" x2="50" y2="90"/></g><circle cx="50" cy="50" r="13" fill="#573344"/><circle cx="15" cy="25" r="9" fill="#E9AFC6"/><circle cx="85" cy="25" r="9" fill="#E9AFC6"/><circle cx="50" cy="90" r="9" fill="#F8E7EC" stroke="#B98BA0"/></svg>
+<div style="position:relative;max-width:820px"><div class="kicker" style="font-size:17px">Velunara · مختبر الكيمياء الرقمي</div><h1>مختبر الكيمياء<small>رحلة في عالم التحليل الكهربائي</small></h1><div class="orn"></div>
+<div class="byline"><span>إعداد الطالبة</span><b>عذاري عبدالكريم الخولاني</b><span>الصف الثالث الثانوي</span></div><br><button class="btn gold" style="font-size:19px;padding:14px 36px" data-go="intro">ابدئي الرحلة العلمية <i data-lucide="arrow-left"></i></button>
+<p style="max-width:560px;margin:26px auto 0;color:var(--color-muted)">شرح مبسط، تعليق صوتي بصوت المعلمة، محاكاة ثلاثية الأبعاد تدورينها بيدك، واختبارات فورية بعد كل وحدة.</p></div></section>
+<div class="wrap"><h2 style="text-align:center;font-size:28px">خريطة الرحلة</h2><div class="grid">${U.map(u=>`<button class="card road" data-go="${u.id}"><span class="n">0${u.n}</span> <i data-lucide="${u.ic}"></i><h3 style="font-size:19px;margin:.3em 0">${u.title}</h3><span style="color:var(--color-muted);font-size:15px">شرح · محاكاة 3D · صوت · اختبار</span></button>`).join('')}<button class="card road pink" data-go="sim"><i data-lucide="box"></i><h3 style="font-size:19px">المعمل ثلاثي الأبعاد</h3><span style="color:var(--color-muted);font-size:15px">أدِيري الخلية وانقري على أي جزء</span></button></div></div>`,
+intro:()=>`<div class="wrap view">${head('book-open','مقدمة الدرس','الانطلاقة')}
+<p style="margin-top:18px">كثير من التفاعلات الكيميائية لا تحدث من تلقاء نفسها: فلا يتحلل ملح الطعام إلى فلز الصوديوم وغاز الكلور وهو في الوعاء. لكننا نستطيع أن نُجبر هذه التفاعلات على الحدوث إذا زوّدناها بطاقة كهربائية من مصدر خارجي، وهنا يظهر دور التحليل الكهربائي في الصناعة: إنتاج الفلزات والغازات وتنقية المعادن وطلاؤها.</p>
+<div class="grid"><div class="card pink"><h3>تعريف التحليل الكهربائي</h3><p>استخدام التيار الكهربائي المستمر لإحداث تفاعل أكسدة واختزال غير تلقائي في مصهور أو محلول إلكتروليت.</p></div><div class="card pink"><h3>فكرة عمل الخلية الإلكتروليتية</h3><p>تتكوّن من مصدر تيار، وقطبين مغمورين في إلكتروليت. يدفع المصدر الإلكترونات إلى المهبط فتُختزل عنده الأيونات الموجبة، وتُسحب الإلكترونات من المصعد فتتأكسد عنده الأيونات السالبة.</p></div></div>
+<div class="sec"><h2><i data-lucide="move-horizontal"></i>اتجاه الإلكترونات والأيونات</h2><p>شاهدي الرسم المجسّم: تخرج الإلكترونات (النقاط البيضاء) من المصعد (+) عبر السلك والمصدر إلى المهبط (−). وفي الداخل تتجه الأيونات الموجبة (الوردية) إلى المهبط، والأيونات السالبة (الذهبية) إلى المصعد.</p><div id="s-intro"></div></div>
+<div class="sec"><h2><i data-lucide="scale"></i>الخلية الجلفانية والخلية الإلكتروليتية</h2><div class="tw"><table><tr><th>وجه المقارنة</th><th>الجلفانية</th><th>الإلكتروليتية</th></tr><tr><td>نوع التفاعل</td><td>تلقائي</td><td>غير تلقائي</td></tr><tr><td>تحويل الطاقة</td><td>كيميائية ← كهربائية</td><td>كهربائية ← كيميائية</td></tr><tr><td>المصعد</td><td>سالب (−)</td><td>موجب (+)</td></tr><tr><td>المهبط</td><td>موجب (+)</td><td>سالب (−)</td></tr><tr><td>الأكسدة / الاختزال</td><td>أكسدة عند المصعد، اختزال عند المهبط</td><td>أكسدة عند المصعد، اختزال عند المهبط</td></tr><tr><td>مصدر التيار</td><td>تنتجه الخلية نفسها</td><td>يلزم مصدر خارجي</td></tr></table></div></div>
+<div class="sec"><h2><i data-lucide="volume-2"></i>التعليق الصوتي</h2>${segs('intro',INTRO.title,INTRO.say)}</div>
+<div class="sec"><h2><i data-lucide="pencil"></i>اختبار المقدمة</h2>${quiz('intro',INTRO.q)}</div>
+<div class="listen noprint"><button class="btn" data-go="downs">الوحدة الأولى <i data-lucide="arrow-left"></i></button></div></div>`,
+sim:()=>`<div class="wrap view">${head('box','المحاكاة ثلاثية الأبعاد','المعمل')}<p>اسحبي لتدوير الخلية، وبعجلة الفأرة أو الإصبعين للتقريب، وانقري على النقاط الذهبية لمعرفة كل جزء.</p><div class="tabs" role="tablist">${Object.entries(SIMS).map(([k,s],i)=>`<button class="tab" role="tab" data-simtab="${k}" aria-selected="${i==0}">${s.name}</button>`).join('')}</div><div id="s-main"></div></div>`,
+audio:()=>`<div class="wrap view">${head('volume-2','التعليق الصوتي','استمعي وتعلّمي')}<p>اختاري أي فقرة لتُشغَّل بصوت المعلمة، ويمكنك الإيقاف المؤقت والانتقال بين الفقرات من الشريط السفلي. وتُنطق الرموز والمعادلات بالعربية بصيغة مفهومة.</p>${Object.entries(SAY).map(([k,v])=>`<div class="sec" style="margin-top:20px"><h2 style="font-size:20px">${v[0]}</h2>${segs(k,v[0],v[1])}</div>`).join('')}</div>`,
+quiz:()=>`<div class="wrap view">${head('list-checks','الاختبارات والأنشطة','قيّمي نفسك')}<p>لكل وحدة اختبار متنوع (اختيار، صح وخطأ، إكمال، توصيل، معادلات) مع تصحيح فوري وتفسير.</p><div class="grid">${[INTRO,...U].map(u=>`<button class="card road" data-go="${u.id}" data-anchor="1"><i data-lucide="pencil"></i><h3 style="font-size:19px;margin:.2em 0">${u.title}</h3><span>${SC[u.id]!=null?`آخر نتيجة: <b>${SC[u.id]}%</b>`:'لم يُحلّ بعد'}</span><div class="bar"><i style="width:${SC[u.id]||0}%"></i></div></button>`).join('')}</div></div>`,
+chal:()=>`<div class="wrap view">${head('trophy','تحدي العالمة الصغيرة','تحديات قصيرة')}<p>أجيبي عن كل تحدٍّ لتجمعي ١٠ نقاط وتفتحي الشارات.</p><div id="badges" class="card pink"></div><div style="margin-top:16px">${CH.map((c,i)=>`<div class="q"><span class="qt">تحدي ${i+1}</span><h3>${c[0]}</h3><div class="opts">${c[1].map((o,j)=>`<button class="opt" data-ch="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fbw" aria-live="polite"></div></div>`).join('')}</div></div>`,
+dict:()=>`<div class="wrap view">${head('book-a','قاموس المصطلحات العلمية','مفردات الدرس')}<input class="search" id="dq" placeholder="ابحثي عن مصطلح…" aria-label="بحث في القاموس"><div class="grid" id="dg"></div></div>`,
+sum:()=>`<div class="wrap view">${head('file-text','الملخص النهائي','مراجعة شاملة')}<div class="listen noprint"><button class="btn" onclick="window.print()"><i data-lucide="printer"></i>طباعة الملخص / حفظ PDF</button><button class="btn gold" data-say="summary"><i data-lucide="volume-2"></i>استمعي للمراجعة</button></div>
+<div class="sec"><h2>أهم التعريفات</h2><div class="grid">${GLOS.slice(0,7).map(g=>`<div class="card term"><h3>${g[0]}</h3><span>${g[1]}</span></div>`).join('')}</div></div>
+<div class="sec"><h2>مقارنة بين الخليتين</h2><div class="tw"><table><tr><th></th><th>الجلفانية</th><th>الإلكتروليتية</th></tr><tr><td>التفاعل</td><td>تلقائي</td><td>غير تلقائي</td></tr><tr><td>الطاقة</td><td>كيميائية ← كهربائية</td><td>كهربائية ← كيميائية</td></tr><tr><td>المصعد</td><td>سالب</td><td>موجب</td></tr><tr><td>المهبط</td><td>موجب</td><td>سالب</td></tr></table></div></div>
+<div class="sec"><h2>ملخص نواتج التحليل الكهربائي</h2><div class="tw"><table><tr><th>العملية</th><th>عند المهبط</th><th>عند المصعد</th></tr><tr><td>NaCl المصهور</td><td>صوديوم سائل</td><td>غاز الكلور</td></tr><tr><td>المحلول الملحي</td><td>هيدروجين + OH⁻ (NaOH)</td><td>غاز الكلور</td></tr><tr><td>استخلاص الألومنيوم</td><td>ألومنيوم سائل</td><td>أكسجين (يتفاعل مع الجرافيت ← CO₂)</td></tr><tr><td>تنقية النحاس</td><td>ترسب نحاس نقي</td><td>ذوبان النحاس، وتسقط الشوائب</td></tr><tr><td>الطلاء بالفضة</td><td>ترسب فضة على الجسم</td><td>ذوبان الفضة</td></tr></table></div></div>
+<div class="sec"><h2>أهم المعادلات</h2><div class="grid">${U.map(u=>`<div class="card"><b>${u.title}</b>${eqs(u.eq)}</div>`).join('')}</div></div>
+<div class="sec"><h2>استخدامات التحليل الكهربائي</h2><div class="tw"><table><tr><th>الاستخدام</th><th>الفائدة</th></tr><tr><td>إنتاج الصوديوم والكلور</td><td>صناعات كيميائية ومعالجة المياه</td></tr><tr><td>إنتاج NaOH وH₂ وCl₂</td><td>الصابون والورق والمنظفات والوقود</td></tr><tr><td>استخلاص الألومنيوم</td><td>الطائرات والعلب والبناء</td></tr><tr><td>تنقية النحاس</td><td>أسلاك كهربائية عالية التوصيل</td></tr><tr><td>الطلاء بالفضة</td><td>الحلي والأواني: جمال وحماية من التآكل</td></tr></table></div></div></div>`};
+U.forEach(u=>P_[u.id]=()=>`<div class="wrap view">${head(u.ic,u.title,'الوحدة '+['الأولى','الثانية','الثالثة','الرابعة','الخامسة'][u.n-1])}
+<div class="sec"><h2><i data-lucide="book-open"></i>الشرح</h2>${u.p.map(t=>`<p>${t}</p>`).join('')}</div>
+<div class="sec"><h2><i data-lucide="atom"></i>المعادلات</h2>${eqs(u.eq)}<div class="note">${u.tip}</div></div>
+<div class="sec"><h2><i data-lucide="box"></i>محاكاة ثلاثية الأبعاد</h2><div id="s-unit"></div></div>
+<div class="sec"><h2><i data-lucide="volume-2"></i>التعليق الصوتي</h2>${segs(u.id,u.title,u.say)}</div>
+<div class="sec" id="quiz"><h2><i data-lucide="pencil"></i>اختبار الوحدة</h2>${quiz(u.id,u.q)}</div>
+<div class="listen noprint" style="margin-top:20px"><button class="btn" data-next="${u.id}">${u.n<5?'الوحدة التالية':'المحاكاة والتحديات'} <i data-lucide="arrow-left"></i></button></div></div>`);
+let cur='home';
+function go(id,anchor){cur=id;$('#main').innerHTML=P_[id]();$$('.nav').forEach(n=>n.setAttribute('aria-current',n.dataset.go===id?'page':'false'));
+const m=$('#s-main'),ui=$('#s-unit'),si=$('#s-intro');if(si)mountSim(si,'downs');if(ui)mountSim(ui,U.find(u=>u.id===id).sim);if(m)mountSim(m,'downs');
+if(id==='chal')badges();if(id==='dict')dict('');ic();$('#side').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');if(anchor){const q=$('#quiz');q&&q.scrollIntoView()}else if(id==='intro'&&anchor)0;else window.scrollTo({top:0})}
+function badges(){const b=$('#badges');if(!b)return;b.innerHTML=`<b>نقاطك: ${pts}</b> ${BADGES.map(x=>`<span class="badge ${pts>=x[0]?'':'off'}"><i data-lucide="${x[2]}" style="width:16px"></i>${x[1]}${pts>=x[0]?'':' ('+x[0]+')'}</span>`).join('')}`;ic()}
+function dict(q){const g=$('#dg');g.innerHTML=GLOS.filter(x=>(x[0]+x[1]).includes(q.trim())).map(x=>`<div class="card term"><h3>${x[0]}</h3><span>${x[1]}</span></div>`).join('')||'<p>لا توجد نتيجة مطابقة.</p>'}
+document.addEventListener('input',e=>{if(e.target.id==='dq')dict(e.target.value)});
+document.addEventListener('click',e=>{let b;
+if(b=e.target.closest('[data-go]'))go(b.dataset.go,b.dataset.anchor);
+else if(b=e.target.closest('[data-next]')){const i=U.findIndex(u=>u.id===b.dataset.next);go(i<4?U[i+1].id:'sim')}
+else if(b=e.target.closest('[data-simtab]')){$$('.tab').forEach(t=>t.setAttribute('aria-selected',t===b));mountSim($('#s-main'),b.dataset.simtab)}
+else if(b=e.target.closest('[data-ch]')){const i=+b.dataset.ch,c=CH[i],ok=+b.dataset.j===c[2],q=b.closest('.q');$$('.opt',q).forEach(o=>{o.disabled=true;if(+o.dataset.j===c[2])o.classList.add('ok');else if(o===b)o.classList.add('bad')});$('.fbw',q).innerHTML=`<div class="fb ${ok?'fok':'fbad'}"><i data-lucide="${ok?'check-circle-2':'x-circle'}"></i><span><b>${ok?'رائع! +10 نقاط. ':'حاولي في التحدي القادم. '}</b>${c[3]}</span></div>`;if(ok)addPts(10,'ch'+i);badges();ic()}});
+/* shell */
+$('#side').innerHTML=`<div class="brand"><i data-lucide="flask-conical"></i>Velunara</div>${NAV.map(n=>n[0]==='sep'?`<div class="sep">${n[1]}</div>`:`<button class="nav" data-go="${n[0]}"><i data-lucide="${n[2]}"></i><span>${n[1]}</span></button>`).join('')}<div class="pts" aria-live="polite"><i data-lucide="star" style="width:16px;vertical-align:-3px;color:var(--color-accent)"></i> النقاط: <b id="pts">0</b></div>`;
+$('#menu').onclick=()=>{const o=$('#side').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o)};
+go('home');
+</script>
+</body>
+</html>
